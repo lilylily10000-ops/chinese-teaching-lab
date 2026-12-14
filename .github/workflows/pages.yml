@@ -1,4 +1,3 @@
-
 name: Deploy Chinese Teaching Lab to GitHub Pages
 
 on:
@@ -30,6 +29,16 @@ jobs:
 
       - name: Assemble static website
         run: bash scripts/build-pages.sh
+
+      - name: Verify static site output
+        run: |
+          test -s _site/index.html
+          test -s _site/data/official-dataset.json
+          test -f _site/tools/vocabulary-prompt/index.html
+          test -f _site/tools/grammar-prompt/index.html
+          test -f _site/tools/visual-generator/index.html
+          test -f _site/tools/material-database/index.html
+          test -f _site/tools/information-gap/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
