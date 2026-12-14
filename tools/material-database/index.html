@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>教材比對資料庫｜Chinese Teaching Lab</title>
+<link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/tool.css">
+<style>
+.db-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}.db-tab{border:1px solid var(--line,#d9e2d8);background:#fff;color:var(--ink,#24352b);border-radius:999px;padding:9px 15px;cursor:pointer;font:inherit}.db-tab.active{background:#315b45;color:white;border-color:#315b45}
+.db-panel{display:none}.db-panel.active{display:block}.db-toolbar{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px}.db-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}.db-stat{background:#f0f5ef;border-radius:12px;padding:14px}.db-stat strong{display:block;font-size:1.4rem;color:#315b45}.db-table-wrap{overflow:auto;margin-top:14px}table.db-table{width:100%;border-collapse:collapse;min-width:680px;font-size:.92rem}table.db-table th,table.db-table td{padding:11px;border-bottom:1px solid #e5ebe4;text-align:left;vertical-align:top}table.db-table th{background:#f2f6f1;white-space:nowrap}.tag{display:inline-block;background:#e8f0e8;color:#315b45;border-radius:20px;padding:3px 9px;font-size:.8rem}.muted{color:#6d7b70;font-size:.88rem}.source-card{border:1px solid #dfe8df;border-radius:12px;padding:14px;margin:10px 0}.source-card a{color:#315b45;font-weight:700}.db-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}.db-actions button,.db-actions label{cursor:pointer}.db-result{background:#f7faf6;border:1px solid #e0e9df;border-radius:12px;padding:14px;margin-top:12px}.checklist{display:grid;gap:8px}.check-row{display:flex;gap:9px;align-items:flex-start}.check-row input{margin-top:5px}.empty{padding:25px;text-align:center;color:#718074;background:#f7faf6;border-radius:12px}
+@media(max-width:700px){.db-toolbar{grid-template-columns:1fr}.db-stats{grid-template-columns:1fr}.db-tab{font-size:.88rem}}
+</style>
+</head>
+<body>
+<header class="tool-header"><a class="brand" href="../../index.html"><span class="brand-mark">文</span><span><strong>Chinese Teaching Lab</strong><small>華語教學智慧備課平台</small></span></a><a class="back-home" href="../../index.html">← 返回首頁</a></header>
+<main class="tool-shell" data-tool="04">
+<section class="tool-intro"><span class="tool-kicker">CHINESE TEACHING LAB · TOOL 04 · DATABASE V2</span><h1>教材比對資料庫</h1><p>匯入官方詞表／語法點表，搜尋程度與教材用例，檢查生詞覆蓋率，並建立教材比對紀錄。</p></section>
+
+<div class="notice"><strong>正式資料已建置：</strong>內建國教院《TBCL華語文詞表2026修訂版》主詞表 13,290 詞、附錄一 73 筆、附錄二 146 筆，以及獨立語法點表 496 筆。資料保留原始工作表、列號與原始欄位值。請透過 GitHub Pages 或 localhost 開啟；直接以 file:// 開啟可能因瀏覽器安全限制而無法載入內建資料。</div>
+
+<nav class="db-tabs" aria-label="資料庫功能">
+<button class="db-tab active" data-tab="search">① 詞彙／語法查詢</button>
+<button class="db-tab" data-tab="coverage">② 教材覆蓋率</button>
+<button class="db-tab" data-tab="compare">③ 教材比對</button>
+<button class="db-tab" data-tab="import">④ 資料匯入</button>
+</nav>
+
+<section class="panel db-panel active" id="panel-search">
+<h2>資料查詢</h2>
+<div class="db-toolbar">
+<div class="field"><label for="q">關鍵字</label><input id="q" placeholder="例如：正在、合約、如果"></div>
+<div class="field"><label for="kind">資料類型</label><select id="kind"><option value="all">全部</option><option value="詞彙">詞彙</option><option value="語法">語法</option></select></div>
+<div class="field"><label for="lvl">程度</label><select id="lvl"><option value="all">全部程度</option><option>TBCL 1</option><option>TBCL 2</option><option>TBCL 3</option><option>TBCL 4</option><option>TBCL 5</option><option>TBCL 6</option><option>TBCL 7</option><option>TBCL 1*</option><option>TBCL 2*</option><option>TBCL 3*</option><option>TBCL 4*</option><option>TBCL 5*</option><option>TBCL 6*</option><option>TBCL 7*</option><option>未標示</option></select></div>
+</div>
+<div class="db-stats"><div class="db-stat"><strong id="countAll">0</strong><span>目前資料筆數</span></div><div class="db-stat"><strong id="countWord">0</strong><span>詞彙資料</span></div><div class="db-stat"><strong id="countGrammar">0</strong><span>語法資料</span></div></div>
+<div class="muted">可勾選資料加入「教材比對」。點選資料列可查看來源欄位。搜尋結果最多顯示前 100 筆，請使用關鍵字縮小範圍。<span id="searchResultMeta" aria-live="polite"></span></div>
+<div class="db-table-wrap"><table class="db-table"><thead><tr><th>選取</th><th>項目</th><th>類型</th><th>程度</th><th>詞性／功能</th><th>來源／版本</th></tr></thead><tbody id="searchRows"></tbody></table></div>
+<div class="db-actions"><button class="btn secondary" id="copySelected" type="button">複製已選取資料</button><span class="muted" id="copyStatus" aria-live="polite"></span></div>
+<div id="detail" class="db-result" hidden></div>
+</section>
+
+<section class="panel db-panel" id="panel-coverage">
+<h2>教材詞彙覆蓋率分析</h2>
+<p class="muted">貼上教材生詞清單（每行一詞，或以逗號分隔），系統會比對目前已載入的資料集。未命中不代表不適合該程度，只代表目前資料庫沒有找到相符紀錄。</p>
+<div class="field"><label for="wordList">教材生詞清單</label><textarea id="wordList" rows="7" placeholder="正在&#10;網站&#10;資料&#10;搬家&#10;合約"></textarea></div>
+<div class="field-grid">
+<div class="field"><label for="coverageLevel">目標程度</label><select id="coverageLevel"><option>TBCL 1</option><option>TBCL 2</option><option selected>TBCL 3</option><option>TBCL 4</option><option>TBCL 5</option><option>TBCL 6</option><option>TBCL 7</option></select></div>
+<div class="field"><label for="lessonName">教材名稱／課次</label><input id="lessonName" placeholder="例如：第二冊第五課"></div>
+</div>
+<div class="db-actions"><button class="btn" id="runCoverage" type="button">開始分析</button><button class="btn secondary" id="exportCoverage" type="button">下載分析 CSV</button></div>
+<div id="coverageOutput" class="db-result" hidden></div>
+</section>
+
+<section class="panel db-panel" id="panel-compare">
+<h2>教材比對工作區</h2>
+<p class="muted">從查詢結果勾選詞彙或語法，再回到此頁建立比對表。可記錄不同教材的課次、教學順序與教師觀察。</p>
+<div class="field-grid">
+<div class="field"><label for="bookA">教材 A</label><input id="bookA" placeholder="例如：當代中文課程"></div>
+<div class="field"><label for="bookB">教材 B</label><input id="bookB" placeholder="例如：時代華語"></div>
+</div>
+<div class="field"><label for="compareNotes">比對觀察（選填）</label><textarea id="compareNotes" rows="3" placeholder="例如：兩套教材首次出現的課次不同；一套先教詞義，另一套先安排情境對話。"></textarea></div>
+<div class="db-table-wrap"><table class="db-table"><thead><tr><th>項目</th><th>類型</th><th>程度</th><th id="headA">教材 A 課次／備註</th><th id="headB">教材 B 課次／備註</th><th>差異觀察</th></tr></thead><tbody id="compareRows"></tbody></table></div>
+<div class="db-actions"><button class="btn" id="downloadCompare" type="button">下載比對紀錄 CSV</button><button class="btn secondary" id="clearCompare" type="button">清除選取項目</button></div>
+</section>
+
+<section class="panel db-panel" id="panel-import">
+<h2>官方資料匯入</h2>
+<p>可直接匯入國教院官方 XLSX／ODS 活頁簿，或匯入 UTF-8 CSV。系統會掃描工作表標題、辨識詞語／語法點欄位，保留原始列、工作表、來源版次與下載來源。</p>
+<div class="source-card"><strong>官方資料入口</strong><p><a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener">國教院：參考指引、技術報告及字詞表下載</a></p><p class="muted">詞表：2026-11-30 公告的《TBCL華語文詞表2026修訂版》（官方公告列 13,290 個詞語）；語法點表是獨立資料集，檔名日期為 112-01-04，請勿混用版次。</p></div>
+<div class="source-card"><strong>分級查詢與語料庫</strong><p><a href="https://coct.naer.edu.tw/" target="_blank" rel="noopener">國教院華語文語料庫與能力基準整合應用系統</a></p><p class="muted">包含詞語分級、語法點分級、詞表比較與語料庫查詢等功能。</p></div>
+<div class="source-card"><strong>TBCL 能力基準說明</strong><p><a href="https://bcoct.naer.edu.tw/TBCL/" target="_blank" rel="noopener">臺灣華語文能力基準（TBCL）</a></p></div>
+<div class="source-card"><strong>CEFR 官方描述</strong><p><a href="https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors" target="_blank" rel="noopener">Council of Europe：CEFR Descriptors</a></p><p class="muted">CEFR 與 TBCL 是不同架構；請依技能與描述比較，不要直接視為一對一等級換算。</p></div>
+<div class="field-grid">
+<div class="field"><label for="csvFile">選擇官方 XLSX／ODS 或 CSV 檔案</label><input id="csvFile" type="file" accept=".xlsx,.xls,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet,text/csv"></div>
+<div class="field"><label for="importKind">資料類型</label><select id="importKind"><option value="auto">自動辨識（依檔名／工作表）</option><option value="wordlist">TBCL 2026 詞語表（含附錄）</option><option value="grammar">TBCL 語法點表</option></select></div>
+</div>
+<p class="muted">XLSX／ODS 讀取會使用 SheetJS 瀏覽器元件（首次匯入需連線載入）。CSV 可直接匯入。欄位名稱會由系統辨識；原始欄位會一併保留於 JSON 備份。</p>
+<div class="db-actions"><button class="btn" id="importCsv" type="button">匯入並檢查資料</button><button class="btn secondary" id="exportJson" type="button">匯出 JSON 備份</button><button class="btn secondary" id="downloadTemplate" type="button">下載 CSV 範本</button><button class="btn secondary" id="exportAll" type="button">匯出目前資料</button><button class="btn danger" id="resetDemo" type="button">重設內建資料</button></div>
+<div id="importStatus" class="db-result" hidden aria-live="polite"></div><div id="datasetManifest" class="db-result" hidden></div><div class="db-result"><strong>資料品質檢查</strong><p class="muted">匯入時檢查項目名稱、資料類型、程度格式、重複紀錄與來源追溯欄位；詞表沒有釋義／例句時會保留空白，不會自行補造。</p><div id="qualityStatus" class="checklist" aria-live="polite"><span class="muted">尚未執行檢查。</span></div></div>
+</section>
+
+<section class="panel" style="margin-top:18px"><h2>程度比對原則</h2><div class="checklist">
+<div class="check-row"><span class="tag">1</span><span>優先使用教材所依據的官方詞表／語法點表版本，並記錄版本日期。</span></div>
+<div class="check-row"><span class="tag">2</span><span>詞彙命中程度只是參考；仍須檢查詞義、詞性、搭配與教材中的實際用法。</span></div>
+<div class="check-row"><span class="tag">3</span><span>教材程度不能只由生詞平均級數決定，也要考量語法、課文長度、任務與技能要求。</span></div>
+<div class="check-row"><span class="tag">4</span><span>TBCL 與 CEFR 不可直接做簡單的一對一換算；應對照各技能的能力描述。</span></div>
+</div></section>
+</main>
+<footer class="tool-footer">Chinese Teaching Lab · 華語教學智慧備課平台</footer>
+<script src="./tbcl-import.js"></script>
+<script>
+const demoData=[
+{term:"正在",type:"語法",level:"TBCL 3",pos:"進行貌／副詞",meaning:"表示動作或事件正在進行。",example:"我正在網站上找租房子的資料。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，正式程度請依官方語法點表核對。"},
+{term:"如果……就……",type:"語法",level:"TBCL 3",pos:"假設條件複句",meaning:"提出條件，說明條件成立時的結果。",example:"如果房間很合適，我就租下來。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，正式程度請依官方語法點表核對。"},
+{term:"搬家",type:"詞彙",level:"TBCL 3",pos:"動詞",meaning:"搬到另一個地方居住。",example:"我打算下個月搬家。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，不代表官方分級結果。"},
+{term:"合約",type:"詞彙",level:"TBCL 4",pos:"名詞",meaning:"雙方共同訂立、具有約束力的約定文件。",example:"租屋合約下個月到期。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，不代表官方分級結果。"},
+{term:"網站",type:"詞彙",level:"TBCL 3",pos:"名詞",meaning:"可透過網路瀏覽的一組相關網頁。",example:"我在網站上找資料。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，不代表官方分級結果。"},
+{term:"資料",type:"詞彙",level:"TBCL 2",pos:"名詞",meaning:"可供參考或研究的訊息、內容。",example:"請先準備報名資料。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，不代表官方分級結果。"},
+{term:"願意",type:"詞彙",level:"TBCL 3",pos:"動詞／心理狀態",meaning:"表示樂意做某事。",example:"同學願意和我一起搬家。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，不代表官方分級結果。"},
+{term:"可惜",type:"詞彙",level:"TBCL 4",pos:"感嘆／評價用語",meaning:"對未能如願或令人遺憾的事情表示惋惜。",example:"可惜這間房子的光線不太好。",source:"教學示範資料",version:"Demo 1.0",note:"示範紀錄，不代表官方分級結果。"}
+];
+const STORAGE_KEY="ctl_material_dataset_v2";
+const LEGACY_STORAGE_KEY="ctl_material_dataset_v1";
+let records=[...demoData], datasets=[], selected=new Set(), lastCoverage=[];
+let storedRecords=[], storedDatasets=[], bundledRecords=[], bundledDatasets=[];
+try{
+ const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+ const legacy=JSON.parse(localStorage.getItem(LEGACY_STORAGE_KEY)||"null");
+ const active=saved&&Array.isArray(saved.records)?saved:legacy;
+ if(Array.isArray(active?.records)){storedRecords=active.records;storedDatasets=Array.isArray(active.datasets)?active.datasets:[];}
+}catch(e){}
+function persistRecords(){
+ try{
+  const customRecords=records.filter(r=>!r._bundled&&r.source!=="教學示範資料");
+  const customDatasets=datasets.filter(d=>!d._bundled);
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:3,updatedAt:new Date().toISOString(),datasets:customDatasets,records:customRecords}));
+ }catch(e){showStatus("自訂資料無法寫入瀏覽器儲存空間，請立即使用「匯出 JSON 備份」。內建官方資料仍可查詢。",true);}
+}
+function hydrateBundledDataset(bundle){
+ const metas=new Map((bundle.datasets||[]).map(d=>[d.id,d]));
+ return (bundle.records||[]).map(raw=>{
+  const meta=metas.get(raw.datasetId)||{};
+  return {...raw,source:meta.source||"國家教育研究院",version:meta.version||"未標示版本",publicationDate:meta.publicationDate||"",retrievedAt:meta.retrievedAt||bundle.generatedAt||"",sourceUrl:meta.sourceUrl||bundle.sourceUrl||"",license:meta.license||bundle.license||"",_bundled:true};
+ });
+}
+async function initializeDatabase(){
+ let loadedBundle=false;
+ try{
+  const response=await fetch("../../data/official-dataset.json",{cache:"no-cache"});
+  if(!response.ok)throw new Error(`HTTP ${response.status}`);
+  const bundle=await response.json();
+  bundledRecords=hydrateBundledDataset(bundle);
+  bundledDatasets=(bundle.datasets||[]).map(d=>({...d,_bundled:true}));
+  if(bundledRecords.length){
+   const bundledIds=new Set(bundledRecords.map(r=>r.recordId));
+   const extras=storedRecords.filter(r=>r.source!=="教學示範資料"&&!bundledIds.has(r.recordId));
+   records=[...bundledRecords,...extras];
+   datasets=[...bundledDatasets,...storedDatasets.filter(d=>!bundledDatasets.some(b=>b.id===d.id||(b.source===d.source&&b.version===d.version&&b.kind===d.kind)))];
+   loadedBundle=true;
+  }
+ }catch(e){/* file:// and offline contexts may block fetch; keep user data or demo rows. */}
+ if(!loadedBundle&&storedRecords.length){records=storedRecords;datasets=storedDatasets;}
+ persistRecords();renderSearch();renderCompare();renderDatasetManifest();qualityCheck(records);
+ if(loadedBundle)showStatus(`正式資料載入完成：${records.length.toLocaleString()} 筆（主詞表 13,290 詞、附錄 219 筆、語法點 496 筆）。`);
+ else showStatus("尚未載入內建正式資料。請透過 GitHub Pages 或 localhost 開啟平台；也可在下方匯入官方 XLSX。",true);
+}
+function showStatus(message,error=false){const el=$("importStatus");if(!el)return;el.hidden=false;el.textContent=message;el.style.borderColor=error?"#c77":"";}
+function qualityCheck(data){
+ const errors=[],warnings=[],seen=new Set();
+ data.forEach((r,i)=>{
+  const row=i+1,term=String(r.term??"").trim(),type=String(r.type??"").trim(),level=String(r.level??"").trim();
+  if(!term)errors.push(`第 ${row} 筆缺少項目名稱`);
+  if(!["詞彙","語法"].includes(type))errors.push(`第 ${row} 筆類型需為「詞彙」或「語法」`);
+  if(level&&level!=="未標示"&&!/^TBCL [1-7]\*?$/.test(level))errors.push(`第 ${row} 筆程度格式不正確：${level}`);
+  if(!level)warnings.push(`第 ${row} 筆沒有程度標記`);
+  const key=[r.source||"",r.version||"",r.sourceSheet||"",term,type,level,r.pos||""].join("|");
+  if(term&&seen.has(key))errors.push(`第 ${row} 筆重複：${term}（${type}／${level||"未標示"}）`);
+  seen.add(key);
+  if(!r.source)warnings.push(`第 ${row} 筆未填資料來源`);
+  if(!r.version)warnings.push(`第 ${row} 筆未填版本`);
+  if(type==="語法"&&!r.example)warnings.push(`第 ${row} 筆語法點沒有例句`);
+ });
+ const el=$("qualityStatus");
+ if(el)el.innerHTML=`<div>檢查筆數：<b>${data.length}</b>｜錯誤：<b>${errors.length}</b>｜提醒：<b>${warnings.length}</b></div>${errors.slice(0,12).map(x=>`<div class="check-row">❌ ${esc(x)}</div>`).join("")}${warnings.slice(0,12).map(x=>`<div class="check-row">⚠️ ${esc(x)}</div>`).join("")}${!errors.length&&!warnings.length?'<div class="check-row">✓ 欄位檢查通過。</div>':''}${errors.length>12||warnings.length>12?'<small>僅顯示前 12 項，請匯出 JSON 查看完整原始資料。</small>':''}`;
+ return {errors,warnings};
+}
+function renderDatasetManifest(){
+ const el=$("datasetManifest");if(!el)return;
+ if(!datasets.length){el.hidden=true;return;}
+ el.hidden=false;
+ el.innerHTML=`<strong>已載入資料集</strong><div class="checklist">${datasets.map(d=>`<div class="check-row"><span class="tag">${d.kind==="grammar"?"語法":"詞彙"}</span><span><b>${esc(d.version||"未標示版本")}</b><br><small>${esc(d.source||"未標示來源")} · ${Number(d.recordCount||0).toLocaleString()} 筆 · ${esc(d.filename||d.sourceFile||"")}<br>公告／文件日期：${esc(d.publicationDate||"未標示")} · 匯入：${esc(d.retrievedAt||"")}</small></span></div>`).join("")}</div>`;
+}
+const $=id=>document.getElementById(id);
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function csvCell(v){return '"'+String(v??"").replace(/"/g,'""')+'"';}
+function download(name,content,type="text/csv;charset=utf-8"){const blob=new Blob(["\ufeff",content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function csv(rows,headers){return [headers.map(csvCell).join(","),...rows.map(r=>headers.map(h=>csvCell(r[h])).join(","))].join("\r\n");}
+function renderSearch(){
+ const q=$("q").value.trim().toLowerCase(),kind=$("kind").value,lvl=$("lvl").value;
+ const filtered=records.filter(r=>(!q||[r.term,r.meaning,r.pos,r.example,r.note,r.pinyin,r.zhuyin,r.variant,r.relatedTerms,r.band,r.category].join(" ").toLowerCase().includes(q))&&(kind==="all"||r.type===kind)&&(lvl==="all"||r.level===lvl));
+ const visible=filtered.slice(0,100);
+ $("countAll").textContent=records.length;$("countWord").textContent=records.filter(r=>r.type==="詞彙").length;$("countGrammar").textContent=records.filter(r=>r.type==="語法").length;
+ const meta=$("searchResultMeta");if(meta)meta.textContent=`（符合 ${filtered.length.toLocaleString()} 筆，顯示 ${visible.length.toLocaleString()} 筆）`;
+ $("searchRows").innerHTML=visible.length?visible.map((r)=>{const i=records.indexOf(r);return `<tr><td><input type="checkbox" aria-label="選取${esc(r.term)}" data-select="${i}" ${selected.has(i)?"checked":""}></td><td><button class="db-tab" style="padding:4px 9px" data-detail="${i}">${esc(r.term)}</button></td><td>${esc(r.type)}</td><td><span class="tag">${esc(r.level||"未標示")}</span></td><td>${esc(r.pos||"—")}</td><td>${esc(r.source||"未標示")}<br><small>${esc(r.version||"")}</small></td></tr>`}).join(""):'<tr><td colspan="6"><div class="empty">沒有符合條件的資料。可調整查詢，或匯入官方 CSV。</div></td></tr>';
+}
+async function copyPlainText(text){
+ if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);return true;}
+ const area=document.createElement("textarea");area.value=text;area.setAttribute("readonly","");area.style.position="fixed";area.style.opacity="0";document.body.appendChild(area);area.select();
+ const ok=document.execCommand("copy");area.remove();if(!ok)throw new Error("瀏覽器未允許複製，請手動選取資料。");return true;
+}
+$("copySelected").addEventListener("click",async()=>{
+ const rows=[...selected].filter(i=>records[i]).map(i=>records[i]);
+ if(!rows.length){$("copyStatus").textContent="請先勾選至少一筆資料。";return;}
+ const headers=["項目","類型","程度","詞性／功能","釋義","例句","來源","版本"];
+ const body=rows.map(r=>[r.term,r.type,r.level,r.pos,r.meaning,r.example,r.source,r.version].map(v=>String(v??"").replace(/[\t\r\n]+/g," ")).join("\t"));
+ try{await copyPlainText([headers.join("\t"),...body].join("\n"));$("copyStatus").textContent=`已複製 ${rows.length} 筆資料。`;}
+ catch(err){$("copyStatus").textContent=err.message;}
+});
+$("searchRows").addEventListener("change",e=>{if(e.target.dataset.select!==undefined){const i=Number(e.target.dataset.select);e.target.checked?selected.add(i):selected.delete(i);renderCompare();}});
+$("searchRows").addEventListener("click",e=>{if(e.target.dataset.detail!==undefined){const r=records[Number(e.target.dataset.detail)];$("detail").hidden=false;$("detail").innerHTML=`<strong>${esc(r.term)}</strong><p>${esc(r.meaning||"尚未填寫釋義")}</p><p><b>例句：</b>${esc(r.example||"尚未填寫")}</p><p><b>拼音／注音：</b>${esc(r.pinyin||"—")}／${esc(r.zhuyin||"—")}</p><p><b>異形／參考詞：</b>${esc(r.variant||"—")}</p><p><b>相關詞彙：</b>${esc(r.relatedTerms||"—")}</p><p><b>分類：</b>${esc(r.category||"—")}　<b>等別：</b>${esc(r.band||"—")}</p><p><b>來源位置：</b>${esc(r.sourceSheet||"—")} 第 ${esc(r.sourceRow||"—")} 列</p><p><b>備註：</b>${esc(r.note||"—")}</p>`;}});
+["q","kind","lvl"].forEach(id=>$(id).addEventListener(id==="q"?"input":"change",renderSearch));
+document.querySelectorAll(".db-tab[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".db-tab[data-tab]").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".db-panel").forEach(p=>p.classList.toggle("active",p.id==="panel-"+b.dataset.tab));}));
+function renderCompare(){
+ const arr=[...selected].filter(i=>records[i]).map(i=>records[i]);
+ $("compareRows").innerHTML=arr.length?arr.map((r,i)=>`<tr><td>${esc(r.term)}</td><td>${esc(r.type)}</td><td>${esc(r.level||"未標示")}</td><td><input data-a="${i}" placeholder="課次／頁碼／用法"></td><td><input data-b="${i}" placeholder="課次／頁碼／用法"></td><td><input data-diff="${i}" placeholder="差異觀察"></td></tr>`).join(""):'<tr><td colspan="6"><div class="empty">尚未選取項目。請先到「詞彙／語法查詢」勾選資料。</div></td></tr>';
+}
+function levelRank(value){const m=String(value||"").match(/TBCL\s*([1-7])/i);return m?Number(m[1]):NaN;}
+function runCoverage(){
+ const terms=[...new Set($("wordList").value.split(/[\n,，、；;]+/).map(s=>s.trim()).filter(Boolean))],target=$("coverageLevel").value;
+ if(!terms.length){lastCoverage=[];$("coverageOutput").hidden=false;$("coverageOutput").textContent="請先輸入至少一個生詞，再開始分析。";return;}
+ lastCoverage=terms.map(term=>{const hit=records.find(r=>r.term===term&&r.type==="詞彙");return {term,level:hit?.level||"未命中",status:hit?(hit.level===target?"同級":levelRank(hit.level)<levelRank(target)?"低於目標級":levelRank(hit.level)>levelRank(target)?"高於目標級":"同級（含星號標記，請核對原表）"):"資料庫未命中",source:hit?.source||"",version:hit?.version||""};});
+ const hit=lastCoverage.filter(x=>x.level!=="未命中").length,pct=terms.length?Math.round(hit/terms.length*100):0;
+ $("coverageOutput").hidden=false;$("coverageOutput").innerHTML=`<div class="db-stats"><div class="db-stat"><strong>${terms.length}</strong><span>輸入詞數</span></div><div class="db-stat"><strong>${hit}</strong><span>目前資料庫命中</span></div><div class="db-stat"><strong>${pct}%</strong><span>資料庫命中率（非官方程度符合率）</span></div></div><p><b>教材：</b>${esc($("lessonName").value||"未命名")}　<b>目標：</b>${esc(target)}</p><div class="db-table-wrap"><table class="db-table"><thead><tr><th>生詞</th><th>資料庫程度</th><th>比對結果</th><th>來源</th></tr></thead><tbody>${lastCoverage.map(x=>`<tr><td>${esc(x.term)}</td><td>${esc(x.level)}</td><td>${esc(x.status)}</td><td>${esc(x.source)}</td></tr>`).join("")||'<tr><td colspan="4">請先輸入生詞。</td></tr>'}</tbody></table></div><p class="muted">注意：命中率只反映目前載入資料集的覆蓋情形。資料集不完整時，不可將此數字解讀為教材整體程度適切度。</p>`;
+}
+$("runCoverage").addEventListener("click",runCoverage);
+$("exportCoverage").addEventListener("click",()=>{if(!lastCoverage.length){showStatus("請先輸入生詞並完成覆蓋率分析，再下載結果。",true);return;}download("教材詞彙覆蓋率分析.csv",csv(lastCoverage,["term","level","status","source","version"]));});
+$("downloadCompare").addEventListener("click",()=>{
+ const arr=[...selected].filter(i=>records[i]).map((idx,i)=>{const r=records[idx];return {term:r.term,type:r.type,level:r.level,bookA:$("bookA").value,bookA_note:document.querySelector(`[data-a="${i}"]`)?.value||"",bookB:$("bookB").value,bookB_note:document.querySelector(`[data-b="${i}"]`)?.value||"",difference:document.querySelector(`[data-diff="${i}"]`)?.value||"",teacher_notes:$("compareNotes").value,source:r.source,version:r.version};});
+ download("教材比對紀錄.csv",csv(arr,["term","type","level","bookA","bookA_note","bookB","bookB_note","difference","teacher_notes","source","version"]));
+});
+$("clearCompare").addEventListener("click",()=>{selected.clear();renderSearch();renderCompare();});
+function parseCSV(text){
+ const input=text.replace(/^\uFEFF/,"");let rows=[],row=[],cell="",quoted=false;
+ for(let i=0;i<input.length;i++){const c=input[i];if(c==='"'&&quoted&&input[i+1]==='"'){cell+='"';i++;}else if(c==='"'){quoted=!quoted;}else if(c===","&&!quoted){row.push(cell);cell="";}else if((c==="\n"||c==="\r")&&!quoted){if(c==="\r"&&input[i+1]==="\n")i++;row.push(cell);if(row.some(x=>x.trim()))rows.push(row);row=[];cell="";}else cell+=c;}
+ if(quoted)throw new Error("CSV 的雙引號沒有成對，請確認檔案格式。");
+ row.push(cell);if(row.some(x=>x.trim()))rows.push(row);if(rows.length<2)return [];
+ const headers=rows[0].map(h=>h.trim().toLowerCase());const aliases={term:["term","項目","詞語","詞彙","詞目","語法點","語法點名稱","生詞"],type:["type","類型","資料類型"],level:["level","程度","級別","等級"],band:["band","等別"],pos:["pos","詞性","詞類","功能"],meaning:["meaning","釋義","詞義","說明","功能"],example:["example","例句","語法點例句"],pinyin:["pinyin","拼音"],zhuyin:["zhuyin","注音"],variant:["variant","參考詞","異形詞","參考詞（異形詞）"],category:["category","分類","類別"],source:["source","來源"],version:["version","版本"],note:["note","備註"]};
+ return rows.slice(1).map(cells=>{const o={};for(const [key,names] of Object.entries(aliases)){const idx=headers.findIndex(h=>names.includes(h));o[key]=idx>=0?(cells[idx]||"").trim():"";}o.type=/語法|grammar/i.test(o.type)?"語法":/詞彙|詞語|vocab/i.test(o.type)?"詞彙":o.type;o.level=(typeof window!=="undefined"&&window.TBCLImporter)?window.TBCLImporter.normalizeLevel(o.level):(String(o.level||"").trim()?String(o.level).trim().replace(/TBCL\s*/i,"").replace(/第|級別|級/g,"").replace(/＊/g,"*").trim().replace(/^([1-7]\*?)$/, "TBCL $1"):"未標示");o.originalRow=Object.fromEntries(headers.map((h,i)=>[h,cells[i]??""]));return o;}).filter(r=>r.term);
+}
+async function loadSheetJS(){
+ if(window.XLSX)return window.XLSX;
+ if(window.__sheetJsLoading)return window.__sheetJsLoading;
+ window.__sheetJsLoading=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
+  script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error("試算表元件載入失敗。"));
+  script.onerror=()=>reject(new Error("無法載入 XLSX／ODS 讀取元件。請確認網路連線，或先將官方檔案另存為 UTF-8 CSV。"));
+  document.head.appendChild(script);
+ });
+ return window.__sheetJsLoading;
+}
+function renderImportedSummary(parsed,check){
+ const sheetSummary=parsed.parsedSheets.map(x=>`${x.sheet}：${x.records.toLocaleString()} 筆（標題列 ${x.headerRow}）`).join("；");
+ const skipSummary=parsed.skippedSheets.length?`；略過工作表 ${parsed.skippedSheets.length} 張：${parsed.skippedSheets.map(x=>x.sheet).join("、")}`:"";
+ showStatus(`匯入完成：${parsed.records.length.toLocaleString()} 筆；錯誤 ${check.errors.length} 項、提醒 ${check.warnings.length} 項。${sheetSummary}${skipSummary}`+(check.warnings.length?"。請檢視資料品質檢查與原始列資訊。":"。"));
+}
+function applyOfficialDataset(parsed){
+ const meta=parsed.dataset;
+ // Importing the first official dataset removes demo rows; subsequent imports replace only the same source/version.
+ const retained=records.filter(r=>r.source!=="教學示範資料"&&!(r.source===meta.source&&r.version===meta.version&&r.type===(meta.kind==="grammar"?"語法":"詞彙")));
+ const isBundledVersion=datasets.some(d=>d._bundled&&d.source===meta.source&&d.version===meta.version&&d.kind===meta.kind);
+ const incoming=parsed.records.map(r=>({...r,_bundled:isBundledVersion}));
+ records=[...retained,...incoming];
+ datasets=datasets.filter(d=>!(d.source===meta.source&&d.version===meta.version&&d.kind===meta.kind));
+ datasets.push({...meta,_bundled:isBundledVersion});
+ selected.clear();persistRecords();renderSearch();renderCompare();renderDatasetManifest();
+}
+$("importCsv").addEventListener("click",async()=>{
+ const f=$("csvFile").files[0];if(!f){showStatus("請先選擇官方 XLSX／ODS 或 CSV 檔案。",true);return;}
+ try{
+  const requestedKind=$("importKind").value;
+  let parsed;
+  if(/\.(xlsx|xls|ods)$/i.test(f.name)){
+   const XLSX=await loadSheetJS();
+   const workbook=XLSX.read(await f.arrayBuffer(),{type:"array",cellDates:true});
+   parsed=window.TBCLImporter.normalizeWorkbook(workbook,{filename:f.name,kind:requestedKind});
+  }else if(/\.csv$/i.test(f.name)){
+   const rows=parseCSV(await f.text());if(!rows.length)throw new Error("沒有讀取到 CSV 資料，請確認 UTF-8 編碼及欄位名稱。");
+   const detectedKind=requestedKind==="auto"?( /語法|grammar/i.test(f.name)?"grammar":"wordlist"):requestedKind;
+   const isOfficialSource=requestedKind!=="auto"||/TBCL|華語文詞表|語法點表/i.test(f.name);
+   const now=new Date().toISOString();
+   const source=isOfficialSource?"國家教育研究院":"使用者匯入";
+   const version=isOfficialSource?(detectedKind==="grammar"?"臺灣華語文能力基準語法點表（檔名日期112-01-04）":"TBCL華語文詞表2026修訂版"):"使用者提供 CSV（版次待確認）";
+   const publicationDate=isOfficialSource?(detectedKind==="grammar"?"112-01-04（原檔名標示）":"2026-11-30") : "未確認";
+   const sourceUrl=isOfficialSource?"https://coct.naer.edu.tw/page.jsp?ID=41":"";
+   parsed={kind:detectedKind,records:rows.map((r,i)=>({...r,type:detectedKind==="grammar"?"語法":"詞彙",source:r.source||source,version:r.version||version,publicationDate,retrievedAt:now,sourceUrl,license:isOfficialSource?"CC BY（依國教院文件下載頁標示）":"依原始檔案授權確認",sourceSheet:"CSV",sourceRow:i+2,recordId:`csv|${i+2}`})),parsedSheets:[{sheet:"CSV",headerRow:1,records:rows.length}],skippedSheets:[],dataset:{source,version,publicationDate,retrievedAt:now,sourceUrl,license:isOfficialSource?"CC BY（依國教院文件下載頁標示）":"依原始檔案授權確認",filename:f.name,recordCount:rows.length,kind:detectedKind}};
+  }else throw new Error("檔案格式不支援，請使用 XLSX、XLS、ODS 或 CSV。");
+  if(!parsed.records.length)throw new Error("活頁簿沒有可匯入的資料列。");
+  const check=qualityCheck(parsed.records);
+  if(check.errors.length){showStatus(`資料未匯入：發現 ${check.errors.length} 項必要欄位錯誤。請檢查原始檔案及標題列。`,true);return;}
+  applyOfficialDataset(parsed);renderImportedSummary(parsed,check);
+ }catch(err){showStatus("匯入失敗："+err.message,true);}
+});
+$("exportJson").addEventListener("click",()=>download("Chinese-Teaching-Lab-教材資料備份.json",JSON.stringify({schemaVersion:2,exportedAt:new Date().toISOString(),datasets,records},null,2),"application/json;charset=utf-8"));
+const template=[{term:"正在",type:"語法",level:"TBCL 3",pos:"進行貌",meaning:"表示動作正在進行",example:"我正在看書。",source:"來源名稱",version:"版本日期",note:"備註"}];
+$("downloadTemplate").addEventListener("click",()=>download("教材比對資料匯入範本.csv",csv(template,["term","type","level","pos","meaning","example","source","version","note"])));
+$("exportAll").addEventListener("click",()=>download("教材比對資料庫.csv",csv(records,["term","type","level","levelOriginal","band","pos","meaning","example","pinyin","zhuyin","variant","relatedTerms","category","source","version","publicationDate","retrievedAt","sourceUrl","sourceSheet","sourceRow","recordId","note"])));
+$("resetDemo").addEventListener("click",()=>{if(!confirm("確定清除自訂匯入資料，還原內建官方資料？建議先匯出備份。"))return;records=bundledRecords.length?[...bundledRecords]:[...demoData];datasets=bundledDatasets.length?[...bundledDatasets]:[];selected.clear();persistRecords();renderSearch();renderCompare();renderDatasetManifest();showStatus(bundledRecords.length?"已還原內建官方資料。":"目前無法取得官方資料檔，已還原示範資料。",!bundledRecords.length);});
+window.addEventListener("storage",e=>{if(e.key===STORAGE_KEY){try{const saved=JSON.parse(e.newValue||"null");storedRecords=Array.isArray(saved?.records)?saved.records:[];storedDatasets=Array.isArray(saved?.datasets)?saved.datasets:[];selected.clear();initializeDatabase();}catch(err){showStatus("讀取其他工具更新的資料失敗："+err.message,true);}}});
+initializeDatabase();
+</script>
+<script src="../../js/platform.js"></script></body></html>

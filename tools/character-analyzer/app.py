@@ -1,0 +1,76 @@
+import streamlit as st
+
+st.set_page_config(page_title="漢字拆解與形近字辨識", page_icon="🈶", layout="wide")
+st.title("🈶 漢字拆解與形近字辨識")
+st.caption("Chinese Teaching Lab｜漢字結構觀察、形近字比較與練習單")
+st.info("本工具提供教學用的部件提示與辨識練習。漢字拆解可能有不同分析方式，請以字典、字源資料及教材說明核對；系統不會把簡化的部件提示當成完整字源考證。")
+
+known = {
+    "明": ("左右結構", "日＋月", "日、月都與明亮意象有關（教學聯想）"),
+    "休": ("左右結構", "亻＋木", "可用「人靠著樹休息」作為記憶聯想"),
+    "好": ("左右結構", "女＋子", "可觀察左右部件與整字結構"),
+    "林": ("品字／左右組合", "木＋木", "兩個木組成林"),
+    "森": ("品字結構", "木＋木＋木", "三個木組成森"),
+    "問": ("半包圍／門字框", "門＋口", "注意外框與內部部件"),
+    "聞": ("半包圍／門字框", "門＋耳", "與「問」比較內部部件"),
+    "清": ("左右結構", "氵＋青", "三點水常見於水或液體相關字義"),
+    "晴": ("左右結構", "日＋青", "日字旁常見於天氣、日光相關字"),
+    "請": ("左右結構", "言字旁＋青", "言字旁常與說話、語言行為有關"),
+    "情": ("左右結構", "忄＋青", "豎心旁常與心理、情感相關"),
+    "媽": ("左右結構", "女＋馬", "女字旁常見於部分與女性相關的字"),
+    "嗎": ("左右結構", "口＋馬", "口字旁可提示語氣詞或口語功能"),
+}
+pairs = {"晴": ["清", "請", "情"], "清": ["晴", "請", "情"], "請": ["晴", "清", "情"], "情": ["晴", "清", "請"], "問": ["聞"], "聞": ["問"], "媽": ["嗎"], "嗎": ["媽"]}
+
+tab1, tab2 = st.tabs(["單字拆解", "形近字練習"])
+with tab1:
+    char = st.text_input("輸入一個漢字", "清", max_chars=1).strip()
+    manual = st.text_input("教師可補充／修正部件（選填）", placeholder="例如：氵＋青").strip()
+    if char:
+        if char in known:
+            structure, parts, hint = known[char]
+            st.subheader(f"「{char}」字形觀察")
+            c1, c2, c3 = st.columns(3)
+            c1.metric("結構", structure)
+            c2.metric("部件提示", manual or parts)
+            c3.metric("字數", len(char))
+            st.write("**教學記憶提示：**", hint)
+        else:
+            st.warning("目前內建字表沒有這個字的可靠拆解資料。請使用下方教師補充欄，或查核字典後再帶入課堂。")
+            st.write("**輸入字：**", char)
+            st.write("**教師補充部件：**", manual or "尚未填寫")
+    else:
+        st.warning("請輸入一個漢字。")
+
+    record_lines = [f"漢字：{char or '未輸入'}", f"教師補充部件：{manual or '未填寫'}"]
+    if char in known:
+        structure, parts, hint = known[char]
+        record_lines.extend([f"結構：{structure}", f"部件提示：{manual or parts}", f"教學提示：{hint}"])
+    record_text = "\n".join(record_lines) + "\n"
+    st.subheader("單字觀察紀錄（可複製）")
+    st.code(record_text, language=None)
+    st.download_button("下載單字觀察紀錄", record_text, file_name="漢字觀察紀錄.txt", mime="text/plain")
+
+with tab2:
+    base = st.selectbox("選擇辨識目標字", list(pairs.keys()))
+    choices = pairs.get(base, [])
+    if choices:
+        st.write(f"請觀察「{base}」與下列字的差異：")
+        for other in choices:
+            st.markdown(f"- **{base}／{other}**：比較部件位置、偏旁與整體字形。")
+    else:
+        st.info("這個字目前沒有內建形近字組合，可自行輸入練習字。")
+    custom = st.text_input("自訂形近字（用頓號分隔）", "晴、清、請、情")
+    custom_chars = [item.strip() for item in custom.replace("，", "、").split("、") if item.strip()]
+    st.write("**自訂比較字：**", "、".join(custom_chars) if custom_chars else "尚未輸入")
+    st.write("**辨識練習題**")
+    st.write("請選出符合句意的字：今天天氣很（　）。")
+    answer = st.radio("選擇答案", ["晴", "清", "請", "情"], horizontal=True, key="char_answer")
+    if st.button("檢查答案"):
+        if answer == "晴":
+            st.success("答對了！「晴」與天氣、日光有關。")
+        else:
+            st.error("再觀察語境：「天氣很……」需要表示天氣狀態的字。")
+
+st.divider()
+st.caption("教學建議：先讓學生觀察共同部件，再聚焦差異部件，最後放進詞語或句子中辨義。")
