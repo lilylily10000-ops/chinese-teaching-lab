@@ -43,12 +43,22 @@ Tool 06–08 已分別部署至 Streamlit Community Cloud，且使用者已確�
    - tools/sentence-diagnosis/app.py
 5. 部署完成後，複製三個 Streamlit 網址，填入 `js/deployment-links.js` 的 `window.CTL_STREAMLIT_URLS`。
 
+### Tool 04 教材資料帶入 Tool 06–08
+1. 在 Tool 04 匯入或整理完教材資料後，按「匯出跨工具 JSON／備份」；也可按「匯出目前資料」下載 CSV。
+2. 開啟 Tool 06、07 或 08，在「Tool 04 教材資料串接」區塊上傳該 JSON／CSV。
+3. Tool 06 會列出含有輸入漢字的教材詞彙；Tool 07 可將選定詞彙／語法參照附入聽力教材；Tool 08 可將選定參照附入句型診斷紀錄。
+4. Streamlit 匯入僅作本次 App 工作階段使用；不同 Streamlit App 不會共用上傳狀態。若重開或換另一個 App，請重新上傳。
+5. 匯入器支援 Tool 04 JSON 備份與 UTF-8 CSV，檔案上限 40 MB；匯入內容仍需由教師檢查。
+
+**網域差異：** Tool 01、02、10 與 Tool 04 位於同一個 GitHub Pages 網域，可透過瀏覽器資料共享；Tool 06–08 為不同的 Streamlit 子網域，不能直接讀取 Tool 04 的 localStorage，因此使用檔案匯出／上傳完成跨網域交接。
+
 ## 重要限制
 - 前五項在瀏覽器本機產生內容，不需要 API Key；不會自動呼叫大型語言模型。
 - Tool 04 已於第七階段載入國教院 TBCL 2026 主詞表、兩份附錄及獨立語法點表。資料分級應搭配詞義、語境與教學目標判讀，不可只憑詞表命中率決定教材程度。
 - 工具 06 的字形拆解僅為教學提示，不是完整字源分析。
 - 工具 07 產生的題目是草稿，教師需核對答案及干擾選項。
 - 工具 08 使用規則式檢查，不是完整中文文法判分器。
+- Tool 06–08 可匯入 Tool 04 的 JSON／CSV 教材資料包；匯入結果僅供教學參考，不會自動改寫官方資料庫，也不會自動判定學生程度。
 - 不要把 AI API 金鑰寫進前端 HTML／JavaScript。
 - Tool 10 的生成式 AI 後端程式已加入 `workers/tool10-ai/`；需由教師／家長等成年管理者部署 Cloudflare Worker 並設定 API Secret，之後再填入 `js/ai-config.js`。部署步驟見 `docs/TOOL10_AI_BACKEND_SETUP.md`。
 
