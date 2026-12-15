@@ -26,9 +26,12 @@ jobs:
             tools/listening-generator/app.py \
             tools/sentence-diagnosis/app.py
 
-      - name: Test Tool 04 material handoff
+      - name: Install regression-test dependency
+        run: python3 -m pip install -r tests/requirements.txt
+
+      - name: Run full regression suite
         run: |
-          PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_tool04_handoff.py' -v
+          PYTHONPATH=. python3 -m unittest discover -s tests -p '*_test.py' -v
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
