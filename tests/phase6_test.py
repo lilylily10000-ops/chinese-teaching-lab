@@ -244,6 +244,7 @@ class FakeStreamlit:
     def markdown(self, *args, **kwargs): pass
     def write(self, *args, **kwargs): pass
     def metric(self, *args, **kwargs): pass
+    def file_uploader(self, label, **kwargs): return self.inputs.get(label)
 
     def tabs(self, labels):
         return [FakeContainer() for _ in labels]
