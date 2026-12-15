@@ -25,7 +25,15 @@
 4. 推送至 main 後，GitHub Actions 會自動組裝 `_site/` 並部署。
 
 ## Streamlit Cloud 部署（工具 06–08）
-每個 Streamlit 工具需分別建立一個 App：
+Tool 06–08 已分別部署至 Streamlit Community Cloud，且使用者已確認三個網址均可開啟。若日後需要重新部署，每個工具仍需分別建立一個 App：
+
+| 工具 | 目前雲端入口 |
+|---|---|
+| Tool 06 漢字拆解 | https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/ |
+| Tool 07 聽力教材 | https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/ |
+| Tool 08 句型診斷 | https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/ |
+
+重新部署步驟：
 1. 將 Repository 推送至 GitHub。
 2. 前往 https://share.streamlit.io/。
 3. New app，選擇 Repository 與分支。
@@ -223,3 +231,12 @@ for id in 01 02 03 05; do TOOL_ID=$id node tests/generator-actions.test.js js/to
 python -m unittest discover -s tests -p 'phase8_deployment_test.py' -v
 bash scripts/build-pages.sh
 ```
+
+
+## 第九階段更新：十項工具整合
+
+- 首頁 Tool 06–08 卡片已標示為線上工具，並連結到目前確認可開啟的 Streamlit App。
+- HTML 工具頁新增 Tool 01–10 切換選單；Tool 09 的頁首也已納入相同導覽。
+- Tool 06–08 加入一致的森林綠平台橫幅與跨工具入口。
+- Tool 10 目前仍以規則式示範對話運作；生成式 AI 後端尚未設定，不應將示範模式視為已連接 AI。
+- 這次整合更新的是入口、導覽與介面識別，不代表所有工具都已完成完整的跨工具資料自動傳送。各工具的輸出仍需依其現有匯出／匯入功能操作。
