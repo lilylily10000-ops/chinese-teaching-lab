@@ -47,7 +47,7 @@ jobs:
           test -s _site/js/ai-config.js
           test -s workers/tool10-ai/src/index.js
           node --check js/ai-config.js
-          node --check workers/tool10-ai/src/index.js
+          node --input-type=module --check < workers/tool10-ai/src/index.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
