@@ -197,7 +197,7 @@ class PythonLogicTests(unittest.TestCase):
         fn = self._load_function("tools/sentence-diagnosis/app.py", "analyze", {"re": re})
         sentence = "我昨天去學校了圖書館。"
         self.assertIn("語序線索", [x[0] for x in fn(sentence, ["語序"])])
-        self.assertIn("未發現所選規則可辨識的明顯問題", [x[0] for x in fn(sentence, ["量詞"])])
+        self.assertIn("未發現所選規則可辨識的明顯線索", [x[0] for x in fn(sentence, ["量詞"])])
         self.assertIn("量詞搭配線索", [x[0] for x in fn("我想買一個水。", ["量詞"])])
         self.assertIn("程度副詞搭配線索", [x[0] for x in fn("這部電影非常很好看。", ["詞語搭配"])])
 
@@ -252,8 +252,9 @@ class FakeStreamlit:
         return [FakeContainer() for _ in labels]
 
     def columns(self, count):
-        number = count if isinstance(count, int) else len(count)
-        return [self for _ in range(number)]
+        if isinstance(count, int):
+            return [self for _ in range(count)]
+        return [FakeContainer() for _ in count]
 
     def form(self, *args, **kwargs):
         return FakeContainer()
