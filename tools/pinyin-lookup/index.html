@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="輸入漢語拼音或繁體漢字，查詢 TBCL 詞彙、拼音、注音與程度，並進行手寫練習。">
+  <title>漢語拼音與繁體生字自主檢索｜Chinese Teaching Lab</title>
+  <link rel="stylesheet" href="../../css/style.css">
+  <style>
+    :root{--lookup-green:#315b45;--lookup-dark:#24392d;--lookup-paper:#fffefa;--lookup-bg:#f6f7f1;--lookup-line:#e2e8df;--lookup-muted:#718078}
+    body{background:var(--lookup-bg);color:var(--lookup-dark)}
+    .lookup-header{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px max(5vw,20px);background:#fffefa;border-bottom:1px solid var(--lookup-line)}
+    .lookup-brand{display:flex;align-items:center;gap:12px;font-weight:850}
+    .lookup-brand-mark{width:42px;height:42px;border-radius:13px;background:var(--lookup-green);color:#eef4e8;display:grid;place-items:center;font-size:22px}
+    .lookup-brand small{display:block;color:var(--lookup-muted);font-size:11px;font-weight:500}
+    .back-link{color:var(--lookup-green);font-weight:750;font-size:13px;text-decoration:none}
+    .lookup-wrap{max-width:1200px;margin:0 auto;padding:34px 22px 70px}
+    .lookup-hero{background:linear-gradient(120deg,#edf3ed,#fbfcf8);border:1px solid #dce7dc;border-radius:24px;padding:30px;margin-bottom:22px}
+    .lookup-kicker{color:#5d8068;letter-spacing:1.6px;font-weight:850;font-size:10px}
+    .lookup-hero h1{font-size:clamp(25px,4vw,38px);line-height:1.35;margin:8px 0 10px;color:#264734}
+    .lookup-hero p{color:#65766b;line-height:1.8;margin:0 0 20px}
+    .lookup-search{display:grid;grid-template-columns:1fr auto;gap:10px}
+    .lookup-search input{min-width:0;border:1px solid #d8e2d8;border-radius:13px;padding:15px 17px;font-size:16px;background:white;color:#24392d;outline:none}
+    .lookup-search input:focus{border-color:#6d9878;box-shadow:0 0 0 3px #315b4517}
+    .lookup-button{border:0;border-radius:13px;background:#315b45;color:white;font-weight:800;padding:0 24px;cursor:pointer}
+    .lookup-button:hover{background:#244735}
+    .quick-search{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:17px}
+    .quick-label{font-size:12px;color:#6b7b70;font-weight:700;margin-right:4px}
+    .quick-chip{border:1px solid #dce5da;background:#fffefa;color:#365a43;border-radius:999px;padding:7px 13px;font-size:13px;font-weight:750;cursor:pointer}
+    .quick-chip:hover{background:#e9f1e8}
+    .lookup-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+    .lookup-panel{background:#fffefa;border:1px solid var(--lookup-line);border-radius:20px;padding:22px;box-shadow:0 8px 26px rgba(35,57,43,.045)}
+    .panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+    .panel-heading h2{font-size:18px;margin:0;color:#294936}
+    .result-count{font-size:11px;color:#617568;background:#eef4ed;border-radius:999px;padding:5px 10px;white-space:nowrap}
+    .status-line{font-size:12px;color:#738078;line-height:1.7;margin:0 0 12px}
+    .result-list{display:grid;gap:9px;max-height:530px;overflow:auto}
+    .result-item{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;padding:13px 14px;background:#fff;border:1px solid #e7ece5;border-radius:13px;cursor:pointer;color:#263b2f}
+    .result-item:hover,.result-item[aria-pressed="true"]{border-color:#73947a;background:#f4f8f2}
+    .result-term{font-size:20px;font-weight:850;line-height:1.3}
+    .result-pinyin{font-size:12px;color:#718078;margin-top:3px}
+    .result-meta{display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+    .level-pill{font-size:10px;font-weight:800;color:#3e6248;background:#eaf2e9;border-radius:999px;padding:4px 8px}
+    .type-pill{font-size:10px;color:#7a867d}
+    .empty-results{padding:22px 12px;text-align:center;border:1px dashed #dce5da;border-radius:13px;color:#708076;font-size:13px;line-height:1.8}
+    .selected-card{background:#f3f7f1;border:1px solid #e0e9df;border-radius:16px;padding:18px;margin:12px 0}
+    .selected-word-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .selected-word{font-size:clamp(42px,7vw,66px);font-weight:900;line-height:1.15;color:#244b35;overflow-wrap:anywhere}
+    .speak-button{border:1px solid #d4e1d3;background:#fff;border-radius:999px;width:42px;height:42px;font-size:18px;cursor:pointer}
+    .selected-pinyin{font-size:21px;color:#a45d43;font-weight:800;margin-top:6px}
+    .selected-zhuyin{font-size:14px;color:#64756a;margin-top:4px}
+    .detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:14px}
+    .detail-cell{padding:11px 12px;background:white;border:1px solid #e5ece3;border-radius:11px;min-width:0}
+    .detail-cell small{display:block;color:#77837b;font-size:10px;margin-bottom:4px}
+    .detail-cell strong{font-size:13px;overflow-wrap:anywhere}
+    .source-line{font-size:10px;color:#7b877f;line-height:1.7;margin-top:12px}
+    .source-line a{color:#426d50;text-decoration:underline}
+    .practice-panel{margin-top:18px}
+    .practice-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .practice-head h2{font-size:18px;color:#294936;margin:0}
+    .practice-head p{font-size:11px;color:#78847c;margin:4px 0 0}
+    .practice-target{font-size:17px;font-weight:800;color:#315b45;background:#edf4ec;padding:7px 12px;border-radius:10px}
+    .canvas-shell{background:#f7f7f3;border:1px solid #e2e6df;border-radius:16px;padding:12px}
+    #writeCanvas{display:block;width:100%;height:310px;background:#fffefa;border:1px solid #e5e9e1;border-radius:10px;touch-action:none;cursor:crosshair}
+    .canvas-tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+    .canvas-tools button{border:1px solid #dce5da;background:#fffefa;color:#345a41;border-radius:9px;padding:8px 13px;font-size:12px;font-weight:750;cursor:pointer}
+    .canvas-tools button.primary{background:#315b45;color:white;border-color:#315b45}
+    .canvas-note{font-size:11px;color:#7b867e;line-height:1.7;margin:10px 2px 0}
+    .lookup-footer{font-size:11px;color:#7b867f;line-height:1.8;margin-top:20px;padding:16px;border-top:1px solid #e3e9e1}
+    .lookup-footer a{color:#426d50;text-decoration:underline}
+    @media(max-width:820px){.lookup-grid{grid-template-columns:1fr}.result-list{max-height:360px}}
+    @media(max-width:560px){.lookup-wrap{padding:22px 13px 48px}.lookup-hero{padding:22px 17px;border-radius:18px}.lookup-search{grid-template-columns:1fr}.lookup-button{min-height:46px}.lookup-panel{padding:16px}.lookup-header{padding:13px 15px}.lookup-brand{font-size:13px}.lookup-brand-mark{width:37px;height:37px}.back-link{font-size:11px}#writeCanvas{height:260px}}
+  </style>
+</head>
+<body>
+  <header class="lookup-header">
+    <div class="lookup-brand"><span class="lookup-brand-mark">字</span><span>Chinese Teaching Lab<small>漢語拼音與繁體生字自主檢索</small></span></div>
+    <a class="back-link" href="../../index.html">← 返回平台首頁</a>
+  </header>
+
+  <main class="lookup-wrap">
+    <section class="lookup-hero">
+      <span class="lookup-kicker">TOOL 09 · PINYIN & TRADITIONAL CHARACTER LOOKUP</span>
+      <h1>漢語拼音（Pinyin）與繁體生字自主檢索</h1>
+      <p>輸入漢語拼音（例如 ni、hao、cha、xiang），或輸入繁體漢字，查找 TBCL 詞彙、注音與程度資料，再選擇字詞進行朗讀和手寫練習。</p>
+      <div class="lookup-search">
+        <input id="searchInput" type="search" autocomplete="off" placeholder="輸入漢語拼音（如 ni、hao、cha、xiang）或繁體漢字（如 好、茶、想）" aria-label="輸入拼音或繁體漢字">
+        <button class="lookup-button" id="searchButton" type="button">搜尋資料</button>
+      </div>
+      <div class="quick-search">
+        <span class="quick-label">拼音範例：</span>
+        <button class="quick-chip" data-query="ni" type="button">ni</button>
+        <button class="quick-chip" data-query="hao" type="button">hao</button>
+        <button class="quick-chip" data-query="cha" type="button">cha</button>
+        <button class="quick-chip" data-query="xiang" type="button">xiang</button>
+        <span class="quick-label" style="margin-left:8px">常用生字：</span>
+        <button class="quick-chip" data-query="好" type="button">好</button>
+        <button class="quick-chip" data-query="謝" type="button">謝</button>
+        <button class="quick-chip" data-query="愛" type="button">愛</button>
+        <button class="quick-chip" data-query="學" type="button">學</button>
+        <button class="quick-chip" data-query="水" type="button">水</button>
+      </div>
+    </section>
+
+    <section class="lookup-grid">
+      <section class="lookup-panel" aria-labelledby="resultsTitle">
+        <div class="panel-heading">
+          <h2 id="resultsTitle">檢索結果</h2>
+          <span class="result-count" id="resultCount">資料載入中</span>
+        </div>
+        <p class="status-line" id="statusLine" role="status">正在載入國教院 TBCL 詞彙資料……</p>
+        <div class="result-list" id="resultList"></div>
+      </section>
+
+      <section class="lookup-panel" aria-labelledby="detailTitle">
+        <div class="panel-heading">
+          <h2 id="detailTitle">字詞學習卡</h2>
+          <span class="result-count">朗讀與字詞資訊</span>
+        </div>
+        <div class="selected-card">
+          <div class="selected-word-row">
+            <div class="selected-word" id="selectedTerm">好</div>
+            <button class="speak-button" id="speakButton" type="button" title="朗讀字詞" aria-label="朗讀字詞">🔊</button>
+          </div>
+          <div class="selected-pinyin" id="selectedPinyin">hǎo</div>
+          <div class="selected-zhuyin" id="selectedZhuyin">ㄏㄠˇ</div>
+          <div class="detail-grid">
+            <div class="detail-cell"><small>資料類型</small><strong id="selectedType">詞彙</strong></div>
+            <div class="detail-cell"><small>程度</small><strong id="selectedLevel">TBCL 1</strong></div>
+            <div class="detail-cell"><small>詞語類別</small><strong id="selectedCategory">主詞表／詞彙表</strong></div>
+            <div class="detail-cell"><small>資料來源</small><strong id="selectedSource">國家教育研究院</strong></div>
+          </div>
+          <p class="source-line" id="detailNote">拼音與注音以已匯入的 TBCL 資料為準。</p>
+        </div>
+        <p class="status-line">朗讀功能使用瀏覽器內建語音；實際發音會依裝置提供的中文語音而有所不同。</p>
+      </section>
+    </section>
+
+    <section class="lookup-panel practice-panel">
+      <div class="practice-head">
+        <div><h2>手寫練習區</h2><p>可使用滑鼠、觸控板或觸控螢幕書寫。</p></div>
+        <span class="practice-target" id="practiceTarget">練習字：好</span>
+      </div>
+      <div class="canvas-shell">
+        <canvas id="writeCanvas" width="800" height="500" aria-label="繁體漢字手寫練習畫布"></canvas>
+        <div class="canvas-tools">
+          <button id="undoButton" type="button">↶ 復原上一筆</button>
+          <button id="clearButton" type="button">清空畫布</button>
+          <button id="downloadButton" class="primary" type="button">下載手寫練習 PNG</button>
+        </div>
+        <p class="canvas-note">此區是自由手寫練習，不會自動評分或辨識筆順。系統目前沒有接入手寫 AI 辨識服務；請以教師示範或字典筆順為準。</p>
+      </div>
+    </section>
+
+    <footer class="lookup-footer">
+      詞彙檢索資料來源：國家教育研究院《TBCL 華語文詞表 2026 修訂版》，使用本平台已匯入的 13,509 筆詞彙及附錄資料。資料授權與來源請見
+      <a href="https://coct.naer.edu.tw/page.jsp?ID=41" target="_blank" rel="noopener noreferrer">國教院官方文件下載頁</a>。
+      本工具不是完整的漢字字典；若單字未收錄於目前 TBCL 詞彙資料，會明確顯示查無詞條，不會推測拼音。
+    </footer>
+  </main>
+
+  <script>
+    const DATA_URL = "../../data/official-dataset.json";
+    const searchInput = document.getElementById("searchInput");
+    const resultList = document.getElementById("resultList");
+    const resultCount = document.getElementById("resultCount");
+    const statusLine = document.getElementById("statusLine");
+    const selectedTerm = document.getElementById("selectedTerm");
+    const selectedPinyin = document.getElementById("selectedPinyin");
+    const selectedZhuyin = document.getElementById("selectedZhuyin");
+    const selectedType = document.getElementById("selectedType");
+    const selectedLevel = document.getElementById("selectedLevel");
+    const selectedCategory = document.getElementById("selectedCategory");
+    const selectedSource = document.getElementById("selectedSource");
+    const detailNote = document.getElementById("detailNote");
+    const practiceTarget = document.getElementById("practiceTarget");
+    const canvas = document.getElementById("writeCanvas");
+    const ctx = canvas.getContext("2d");
+    let vocabulary = [];
+    let activeRecord = null;
+    let undoStack = [];
+    let drawing = false;
+
+    function pinyinKey(value) {
+      return String(value || "")
+        .toLowerCase()
+        .replace(/u:/g, "v")
+        .replace(/[üǖǘǚǜ]/g, "v")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zv]/g, "");
+    }
+
+    function containsHan(value) {
+      return /[\u3400-\u9fff\uf900-\ufaff]/u.test(value);
+    }
+
+    function setText(id, value, fallback = "—") {
+      document.getElementById(id).textContent = value || fallback;
+    }
+
+    function displayTerm(record) {
+      return record ? record.term : (searchInput.value.trim() || "尚未選取");
+    }
+
+    function speakSelected() {
+      const text = activeRecord ? activeRecord.term.replace(/[0-9]+$/g, "").split("／")[0] : searchInput.value.trim();
+      if (!text) return;
+      if (!("speechSynthesis" in window)) {
+        statusLine.textContent = "目前瀏覽器不支援內建朗讀功能。";
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "zh-TW";
+      utterance.rate = 0.85;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function selectRecord(record) {
+      activeRecord = record;
+      setText("selectedTerm", record.term);
+      setText("selectedPinyin", record.pinyin);
+      setText("selectedZhuyin", record.zhuyin);
+      setText("selectedType", record.type);
+      setText("selectedLevel", record.level);
+      setText("selectedCategory", record.category);
+      setText("selectedSource", record.source || "國家教育研究院");
+      detailNote.textContent = record.version || "詞彙讀音與程度以匯入資料為準。";
+      practiceTarget.textContent = "練習字詞：" + record.term;
+      [...resultList.querySelectorAll(".result-item")].forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.recordId === record.recordId));
+      });
+    }
+
+    function renderFallbackCharacter(query) {
+      activeRecord = null;
+      const hanzi = [...query].filter(ch => containsHan(ch)).join("");
+      if (!hanzi) return;
+      setText("selectedTerm", hanzi);
+      setText("selectedPinyin", "目前資料庫沒有這個字的拼音紀錄");
+      setText("selectedZhuyin", "");
+      setText("selectedType", "未找到 TBCL 詞條");
+      setText("selectedLevel", "");
+      setText("selectedCategory", "");
+      setText("selectedSource", "尚無對應資料");
+      detailNote.textContent = "仍可在下方練習書寫；請勿將系統未提供的讀音當成已核實資料。";
+      practiceTarget.textContent = "練習字詞：" + hanzi;
+    }
+
+    function resultButton(record) {
+      const button = document.createElement("button");
+      button.className = "result-item";
+      button.type = "button";
+      button.dataset.recordId = record.recordId;
+      button.setAttribute("aria-pressed", "false");
+
+      const left = document.createElement("span");
+      const term = document.createElement("span");
+      term.className = "result-term";
+      term.textContent = record.term;
+      const pinyin = document.createElement("span");
+      pinyin.className = "result-pinyin";
+      pinyin.textContent = [record.pinyin, record.zhuyin].filter(Boolean).join("　");
+      left.append(term, pinyin);
+
+      const right = document.createElement("span");
+      right.className = "result-meta";
+      const level = document.createElement("span");
+      level.className = "level-pill";
+      level.textContent = record.level || "未標示";
+      const type = document.createElement("span");
+      type.className = "type-pill";
+      type.textContent = record.category || record.type;
+      right.append(level, type);
+      button.append(left, right);
+      button.addEventListener("click", () => selectRecord(record));
+      return button;
+    }
+
+    function searchRecords() {
+      const query = searchInput.value.trim();
+      resultList.replaceChildren();
+      undoStack = [];
+      resultCount.textContent = "搜尋中";
+      if (!query) {
+        statusLine.textContent = "請輸入拼音或繁體漢字，也可以點選上方範例。";
+        resultCount.textContent = "0 筆";
+        return;
+      }
+      if (!vocabulary.length) {
+        statusLine.textContent = "正式詞彙資料尚未載入，請重新整理頁面。";
+        resultCount.textContent = "資料未載入";
+        return;
+      }
+
+      let matches = [];
+      if (containsHan(query)) {
+        matches = vocabulary.filter(record =>
+          String(record.term || "").includes(query) ||
+          String(record.variant || "").includes(query) ||
+          String(record.relatedTerms || "").includes(query)
+        );
+        matches.sort((a, b) => {
+          const aExact = a.term === query ? 0 : 1;
+          const bExact = b.term === query ? 0 : 1;
+          return aExact - bExact || String(a.term).length - String(b.term).length;
+        });
+      } else {
+        const key = pinyinKey(query);
+        if (!key) {
+          statusLine.textContent = "請輸入拼音字母，或改用繁體漢字查詢。";
+          resultCount.textContent = "0 筆";
+          return;
+        }
+        matches = vocabulary.filter(record => pinyinKey(record.pinyin).includes(key));
+        matches.sort((a, b) => {
+          const pa = pinyinKey(a.pinyin);
+          const pb = pinyinKey(b.pinyin);
+          const rank = value => value === key ? 0 : value.startsWith(key) ? 1 : 2;
+          return rank(pa) - rank(pb) || String(a.term).length - String(b.term).length;
+        });
+      }
+
+      const total = matches.length;
+      const visible = matches.slice(0, 50);
+      resultCount.textContent = total + " 筆";
+      statusLine.textContent = total
+        ? "已在 TBCL 詞彙資料中找到結果，最多顯示前 50 筆。"
+        : (containsHan(query)
+          ? "目前 TBCL 詞彙資料沒有找到這個字詞。可在下方進行手寫練習。"
+          : "沒有找到符合拼音的 TBCL 詞彙，請試試其他拼音或加入聲調查找。");
+
+      visible.forEach(record => resultList.appendChild(resultButton(record)));
+      if (visible.length) {
+        selectRecord(visible[0]);
+      } else if (containsHan(query)) {
+        renderFallbackCharacter(query);
+        const empty = document.createElement("div");
+        empty.className = "empty-results";
+        empty.textContent = "未找到 TBCL 對應詞條。這不代表該字不存在；目前資料庫主要提供 TBCL 收錄詞彙。";
+        resultList.appendChild(empty);
+      } else {
+        activeRecord = null;
+        const empty = document.createElement("div");
+        empty.className = "empty-results";
+        empty.textContent = "沒有找到符合的詞彙。請檢查拼音或嘗試較短的拼音片段。";
+        resultList.appendChild(empty);
+      }
+    }
+
+    function drawGuides() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "#fffefa";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#d8e2d6";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([10, 9]);
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2, 0);
+      ctx.lineTo(canvas.width / 2, canvas.height);
+      ctx.moveTo(0, canvas.height / 2);
+      ctx.lineTo(canvas.width, canvas.height / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.strokeStyle = "#edf0ea";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
+    }
+
+    function pointerPoint(event) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (event.clientX - rect.left) * (canvas.width / rect.width),
+        y: (event.clientY - rect.top) * (canvas.height / rect.height)
+      };
+    }
+
+    canvas.addEventListener("pointerdown", event => {
+      event.preventDefault();
+      drawing = true;
+      canvas.setPointerCapture(event.pointerId);
+      undoStack.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      const point = pointerPoint(event);
+      ctx.beginPath();
+      ctx.moveTo(point.x, point.y);
+      ctx.strokeStyle = "#263c30";
+      ctx.lineWidth = 13;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+    });
+
+    canvas.addEventListener("pointermove", event => {
+      if (!drawing) return;
+      const point = pointerPoint(event);
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+    });
+
+    function endDrawing() {
+      if (!drawing) return;
+      drawing = false;
+      ctx.closePath();
+    }
+    canvas.addEventListener("pointerup", endDrawing);
+    canvas.addEventListener("pointercancel", endDrawing);
+    canvas.addEventListener("lostpointercapture", endDrawing);
+
+    document.getElementById("undoButton").addEventListener("click", () => {
+      const previous = undoStack.pop();
+      if (previous) ctx.putImageData(previous, 0, 0);
+    });
+    document.getElementById("clearButton").addEventListener("click", () => {
+      undoStack = [];
+      drawGuides();
+    });
+    document.getElementById("downloadButton").addEventListener("click", () => {
+      const link = document.createElement("a");
+      const name = (activeRecord?.term || [...searchInput.value.trim()].filter(containsHan).join("") || "pinyin-practice").replace(/[^\u3400-\u9fff\w-]/g, "_");
+      link.download = "繁體字手寫練習_" + name + ".png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    });
+
+    document.getElementById("speakButton").addEventListener("click", speakSelected);
+    document.getElementById("searchButton").addEventListener("click", searchRecords);
+    searchInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") searchRecords();
+    });
+    document.querySelectorAll("[data-query]").forEach(button => {
+      button.addEventListener("click", () => {
+        searchInput.value = button.dataset.query;
+        searchRecords();
+      });
+    });
+
+    async function loadVocabulary() {
+      try {
+        const response = await fetch(DATA_URL, { cache: "no-cache" });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const data = await response.json();
+        vocabulary = (data.records || []).filter(record =>
+          record.type === "詞彙" && record.term && record.pinyin
+        );
+        statusLine.textContent = "已載入 " + vocabulary.length.toLocaleString("zh-TW") + " 筆 TBCL 詞彙資料，可輸入拼音或繁體漢字查詢。";
+        resultCount.textContent = vocabulary.length.toLocaleString("zh-TW") + " 筆詞彙";
+        searchInput.value = "好";
+        searchRecords();
+      } catch (error) {
+        statusLine.textContent = "無法載入正式詞彙資料。請確認網路連線，或從 GitHub Pages 平台首頁重新開啟此工具。";
+        resultCount.textContent = "載入失敗";
+        const empty = document.createElement("div");
+        empty.className = "empty-results";
+        empty.textContent = "資料載入失敗：" + error.message;
+        resultList.appendChild(empty);
+      }
+    }
+
+    drawGuides();
+    loadVocabulary();
+  </script>
+</body>
+</html>
