@@ -27,16 +27,22 @@ class Phase8DeploymentTests(unittest.TestCase):
         self.assertNotIn("listening-generator", script)
         self.assertNotIn("sentence-diagnosis", script)
 
-    def test_homepage_streamlit_links_route_to_config_or_guide(self):
+    def test_homepage_streamlit_links_use_confirmed_live_app_urls(self):
         page = (ROOT / "index.html").read_text(encoding="utf-8")
         js = (ROOT / "js/deployment-links.js").read_text(encoding="utf-8")
-        for key in ("characterAnalyzer", "listeningGenerator", "sentenceDiagnosis"):
+        expected = {
+            "characterAnalyzer": "https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/",
+            "listeningGenerator": "https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/",
+            "sentenceDiagnosis": "https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/",
+        }
+        for key, url in expected.items():
             self.assertIn(f'data-streamlit-app="{key}"', page)
-            self.assertIn(f'{key}: ""', js)
+            self.assertIn(f'{key}: "{url}"', js)
+            self.assertIn(url, page + js)
+        self.assertEqual(page.count('data-streamlit-app='), 3)
         self.assertNotIn('href="tools/character-analyzer/README.txt"', page)
         self.assertNotIn('href="tools/listening-generator/README.txt"', page)
         self.assertNotIn('href="tools/sentence-diagnosis/README.txt"', page)
-        self.assertIn('deployment.html#', js)
 
     def test_streamlit_apps_have_entrypoints_and_local_pinned_dependencies(self):
         apps = (
@@ -52,6 +58,16 @@ class Phase8DeploymentTests(unittest.TestCase):
             self.assertTrue(requirements.is_file(), app)
             ast.parse(entrypoint.read_text(encoding="utf-8"))
             self.assertRegex(requirements.read_text(encoding="utf-8"), r"(?m)^streamlit==\d+\.\d+\.\d+$")
+
+    def test_streamlit_tools_accept_tool04_json_and_csv_handoff(self):
+        helper = (ROOT / "tools/shared/material_import.py").read_text(encoding="utf-8")
+        self.assertIn("MAX_UPLOAD_BYTES", helper)
+        self.assertIn("json.loads", helper)
+        self.assertIn("csv.DictReader", helper)
+        for app in ("character-analyzer", "listening-generator", "sentence-diagnosis"):
+            source = (ROOT / "tools" / app / "app.py").read_text(encoding="utf-8")
+            self.assertIn("parse_material_file", source)
+            self.assertIn('type=["json", "csv"]', source)
 
     def test_shared_streamlit_config_and_gitignore(self):
         config = (ROOT / ".streamlit/config.toml").read_text(encoding="utf-8")
