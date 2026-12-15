@@ -2,9 +2,9 @@
 
 ## 部署架構
 
-- GitHub Pages：Tool 01–05（純 HTML／CSS／JavaScript）。
+- GitHub Pages：Tool 01–05、09（純 HTML／CSS／JavaScript）。
 - Streamlit Community Cloud：Tool 06–08（三個獨立 App，共用同一個 Repository）。
-- Tool 04 官方資料：`data/official-dataset.json`（14,005 筆，隨 GitHub Pages 靜態檔部署）。
+- Tool 04 官方資料：`data/official-dataset.json`（14,005 筆，隨 GitHub Pages 靜態檔部署）。Tool 09 使用其中 13,509 筆詞彙／附錄記錄查字；其中 13,436 筆有拼音欄位可供拼音檢索。
 
 ## GitHub Pages
 
