@@ -1,56 +1,246 @@
 import re
 import streamlit as st
 
-st.set_page_config(page_title="華語句型診斷與修正", page_icon="📝", layout="wide")
+
+st.set_page_config(
+    page_title="華語句型診斷與修正",
+    page_icon="📝",
+    layout="wide",
+)
+
 st.title("📝 華語句型診斷與修正")
 st.caption("Chinese Teaching Lab｜句子檢視、常見錯誤提示與修正練習")
-st.info("這是規則式教學輔助工具，不等同 AI 或教師評分。它只檢查部分常見格式與語序線索，無法完整判斷語境、語用或所有正確句型。")
+
+st.info(
+    "本工具目前採用規則式提示，不等同 AI 判分或教師評量。"
+    "它只能標記部分常見語序、助詞、量詞與搭配線索；"
+    "實際正確性仍需結合語境、語意與教師判斷。"
+)
 
 
-def analyze(sentence: str, focus: list[str]) -> list[tuple[str, str]]:
-    """Return only the heuristic hints requested by the selected focus areas."""
-    findings = []
+FOCUS_OPTIONS = ["語序", "了／過／著", "量詞", "介詞與位置詞", "詞語搭配"]
+
+SAMPLE_SENTENCES = {
+    "選擇範例（不載入）": "",
+    "語序範例：我昨天去學校了圖書館。": "我昨天去學校了圖書館。",
+    "量詞範例：我想喝一個水。": "我想喝一個水。",
+    "條件句範例：如果明天下雨，我在家。": "如果明天下雨，我在家。",
+    "程度副詞範例：這本書非常很好看。": "這本書非常很好看。",
+}
+
+
+def analyze(sentence: str, focus: list[str]) -> list[tuple[str, str, str]]:
+    """Return cautious, rule-based teaching hints; never claim full grammatical assessment."""
+    findings: list[tuple[str, str, str]] = []
     selected = set(focus or [])
-    if "語序" in selected and re.search(r"去.*了.*(學校|公司|圖書館|餐廳)", sentence):
-        findings.append(("可能的語序問題", "若「了」表示動作完成，常見語序是「去＋地點＋了」，例如「我昨天去了圖書館」。仍須依原意判斷。"))
-    if "了／過／著" in selected and re.search(r"了.*了|過.*過|著.*著", sentence):
-        findings.append(("動態助詞使用提醒", "請檢查「了／過／著」的語意與搭配。此規則只標示可能需要教師檢視的重複形式。"))
-    if "量詞" in selected and re.search(r"一個.*水|一個.*錢", sentence):
-        findings.append(("量詞搭配提醒", "請確認名詞前的量詞是否自然，例如「一杯水」、「一筆錢」。"))
-    if "介詞與位置詞" in selected and re.search(r"在.*昨天|昨天.*在.*了", sentence):
-        findings.append(("時間與處所位置提醒", "請檢查時間詞、處所詞與動詞的順序；不同句型可能有不同安排。"))
-    if "詞語搭配" in selected and re.search(r"很喜歡.*極了|非常.*很", sentence):
-        findings.append(("程度副詞／搭配提醒", "「非常」與「很」通常不需要連續使用，可依語氣保留其中一個。"))
+
+    if "語序" in selected and re.search(
+        r"去.{0,8}了.{0,8}(學校|公司|圖書館|餐廳|醫院)",
+        sentence,
+    ):
+        findings.append((
+            "語序線索",
+            "句子中「去、了、地點」的排列可能需要檢查。",
+            "若「了」表示動作完成，常見說法是「我昨天去了圖書館」。請先確認原句想表達的時間與動作。",
+        ))
+
+    if "了／過／著" in selected:
+        if re.search(r"了.{0,6}了|過.{0,6}過|著.{0,6}著", sentence):
+            findings.append((
+                "動態助詞線索",
+                "句中可能出現重複的動態助詞。",
+                "請確認每個「了／過／著」的語意與句法位置；有些重複形式在特定語境中可能成立，不能只靠字面判定。",
+            ))
+
+    if "量詞" in selected and re.search(r"一個.{0,3}(水|錢|茶|米|牛奶)", sentence):
+        findings.append((
+            "量詞搭配線索",
+            "名詞前的量詞可能不夠自然。",
+            "可依實際語意考慮「一杯水」、「一筆錢」、「一杯茶」等說法。",
+        ))
+
+    if "介詞與位置詞" in selected:
+        if re.search(r"在.{0,6}昨天|昨天.{0,6}在.{0,6}了", sentence):
+            findings.append((
+                "時間與處所位置線索",
+                "時間詞、處所詞與動詞的位置可能需要檢查。",
+                "可先確認時間背景，再安排處所與動作；不同句型仍可能有不同語序。",
+            ))
+
+    if "詞語搭配" in selected:
+        if re.search(r"非常.{0,3}很|很.{0,3}極了", sentence):
+            findings.append((
+                "程度副詞搭配線索",
+                "句中可能連續使用了不必要的程度表達。",
+                "可依語氣保留其中一種表達，例如「非常好看」或「好看極了」。",
+            ))
+
     if "語序" in selected and "如果" in sentence and "就" not in sentence:
-        findings.append(("條件句提示", "若是完整的假設條件句，可檢查是否需要「如果……就……」結構。"))
+        findings.append((
+            "條件句線索",
+            "句子有「如果」，但沒有找到「就」。",
+            "若要表達完整的假設結果，可檢查是否需要「如果……就……」；但省略「就」不一定代表錯誤。",
+        ))
+
     if not findings:
-        findings.append(("未發現所選規則可辨識的明顯問題", "這不代表句子一定完全正確。請再確認語意、語境、語氣及詞語搭配。"))
+        findings.append((
+            "未發現所選規則可辨識的明顯線索",
+            "目前的規則沒有標記出明顯問題。",
+            "這不代表句子一定完全正確。仍請檢查語意、語境、語氣、詞語搭配與標點。",
+        ))
+
     return findings
 
 
-with st.form("diagnosis"):
-    sentence = st.text_area("輸入學生句子", placeholder="例如：我昨天去學校了圖書館。", height=120)
-    level = st.selectbox("學生程度", ["初級", "中級", "高級"])
-    focus = st.multiselect("希望檢查的面向", ["語序", "了／過／著", "量詞", "介詞與位置詞", "詞語搭配"], default=["語序", "了／過／著"])
-    submitted = st.form_submit_button("開始診斷", type="primary")
+def make_report(
+    sentence: str,
+    level: str,
+    focus: list[str],
+    findings: list[tuple[str, str, str]],
+    corrected: str,
+    reason: str,
+) -> str:
+    lines = [
+        "華語句型診斷與修正紀錄",
+        "=" * 30,
+        f"原句：{sentence}",
+        f"學生程度：{level}",
+        f"檢查面向：{'、'.join(focus) if focus else '未選擇'}",
+        "",
+        "規則式提示：",
+    ]
+    for index, (title, summary, suggestion) in enumerate(findings, start=1):
+        lines.extend([
+            f"{index}. {title}",
+            f"   觀察：{summary}",
+            f"   教學建議：{suggestion}",
+        ])
+    lines.extend([
+        "",
+        f"教師確認後的建議句：{corrected or '尚未填寫'}",
+        f"修正原因／教學說明：{reason or '尚未填寫'}",
+        "",
+        "提醒：此工具僅提供規則式教學提示，不是自動評分或完整語法判定。",
+    ])
+    return "\n".join(lines)
+
+
+def clear_result() -> None:
+    st.session_state.pop("diagnosis_result", None)
+    st.session_state.pop("teacher_corrected", None)
+    st.session_state.pop("teacher_reason", None)
+    st.session_state["sentence_input"] = ""
+    st.session_state["level_input"] = "初級"
+    st.session_state["focus_input"] = ["語序", "了／過／著"]
+
+
+with st.expander("使用方式與判讀提醒", expanded=False):
+    st.markdown(
+        "1. 輸入學生的原句。\n"
+        "2. 選擇學生程度與希望檢查的面向。\n"
+        "3. 閱讀系統提供的語言線索，再由教師確認。\n"
+        "4. 填寫建議句與修正原因，最後下載診斷紀錄。"
+    )
+    st.caption("系統只檢查已設定的規則，不會理解所有語境，也不會自動替學生判定成績。")
+
+
+with st.form("diagnosis_form"):
+    sample = st.selectbox("參考範例", list(SAMPLE_SENTENCES.keys()))
+    sentence = st.text_area(
+        "輸入學生句子",
+        key="sentence_input",
+        placeholder="例如：我昨天去學校了圖書館。",
+        height=130,
+    )
+    col_level, col_focus = st.columns([1, 2])
+    with col_level:
+        level = st.selectbox(
+            "學生程度",
+            ["初級", "中級", "高級"],
+            key="level_input",
+        )
+    with col_focus:
+        focus = st.multiselect(
+            "希望檢查的面向",
+            FOCUS_OPTIONS,
+            default=["語序", "了／過／著"],
+            key="focus_input",
+        )
+    submitted = st.form_submit_button("開始診斷", type="primary", use_container_width=True)
+
+if sample != "選擇範例（不載入）" and st.button("將範例帶入句子欄位"):
+    st.session_state["sentence_input"] = SAMPLE_SENTENCES[sample]
+    st.rerun()
 
 if submitted:
-    if not sentence.strip():
-        st.error("請先輸入一個句子。")
+    clean_sentence = sentence.strip()
+    if not clean_sentence:
+        st.error("請先輸入一個句子，再開始診斷。")
     else:
-        findings = analyze(sentence.strip(), focus)
-        st.subheader("診斷結果")
-        for title, description in findings:
-            st.markdown(f"**{title}**")
-            st.write(description)
-        st.subheader("教師回饋紀錄")
-        corrected = st.text_area("教師確認後的建議句", sentence, key="corrected")
-        reason = st.text_area("修正原因／教學說明", placeholder="請說明語序、語法或搭配的原因。", key="reason")
-        report = (
-            f"原句：{sentence}\n程度：{level}\n檢查面向：{'、'.join(focus)}\n\n診斷：\n"
-            + "\n".join([f"- {title}：{description}" for title, description in findings])
-            + f"\n\n教師確認後的建議句：{corrected}\n修正說明：{reason}"
-        )
-        st.subheader("完整診斷紀錄（可複製）")
-        st.code(report, language=None)
-        st.download_button("下載診斷紀錄 TXT", report, file_name="華語句型診斷紀錄.txt", mime="text/plain")
+        st.session_state["diagnosis_result"] = {
+            "sentence": clean_sentence,
+            "level": level,
+            "focus": focus,
+            "findings": analyze(clean_sentence, focus),
+        }
+        st.session_state.pop("teacher_corrected", None)
+        st.session_state.pop("teacher_reason", None)
+
+result = st.session_state.get("diagnosis_result")
+if result:
+    st.divider()
+    st.subheader("診斷結果")
+    metric_a, metric_b, metric_c = st.columns(3)
+    metric_a.metric("原句字數", len(result["sentence"]))
+    metric_b.metric("檢查面向", len(result["focus"]))
+    metric_c.metric("提示項目", len(result["findings"]))
+
+    st.markdown("**學生原句**")
+    st.info(result["sentence"])
+    st.caption(f"程度：{result['level']}｜檢查面向：{'、'.join(result['focus']) if result['focus'] else '未選擇'}")
+
+    for index, (title, summary, suggestion) in enumerate(result["findings"], start=1):
+        with st.container(border=True):
+            st.markdown(f"**{index}. {title}**")
+            st.write(summary)
+            st.caption("教學建議")
+            st.write(suggestion)
+
+    st.subheader("教師回饋與修正")
+    corrected = st.text_area(
+        "教師確認後的建議句",
+        value=result["sentence"],
+        key="teacher_corrected",
+        height=90,
+    )
+    reason = st.text_area(
+        "修正原因／教學說明",
+        key="teacher_reason",
+        placeholder="請說明語序、語法或詞語搭配的原因。",
+        height=100,
+    )
+
+    report = make_report(
+        result["sentence"],
+        result["level"],
+        result["focus"],
+        result["findings"],
+        corrected.strip(),
+        reason.strip(),
+    )
+    st.subheader("完整診斷紀錄")
+    st.code(report, language=None)
+    st.download_button(
+        "下載診斷紀錄 TXT",
+        data=report.encode("utf-8"),
+        file_name="華語句型診斷紀錄.txt",
+        mime="text/plain",
+        use_container_width=True,
+    )
+    st.button("清除本次診斷", on_click=clear_result)
+
+st.divider()
+st.caption(
+    "Chinese Teaching Lab｜工具提供的是教學輔助線索；"
+    "最後的語言判斷與修正應由教師結合課程目標及上下文確認。"
+)
