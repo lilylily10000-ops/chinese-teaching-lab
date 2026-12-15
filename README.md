@@ -152,7 +152,7 @@ python -m unittest discover -s tests -p 'phase6_test.py' -v
 ### 4. 驗收邊界
 - 本次自動化測試共 16 項通過。Streamlit 工具以測試替身執行應用程式邏輯，並非真正啟動 Streamlit 伺服器。
 - 尚未完成真實瀏覽器的剪貼簿權限、實際檔案下載及不同裝置版面測試；環境目前沒有可用的 Playwright 瀏覽器執行檔。
-- 尚未完成 Streamlit Cloud 實際部署測試；環境沒有 Streamlit runtime，且尚未連接使用者的 GitHub／Streamlit Cloud 帳號。
+- Tool 06–08 已部署至 Streamlit Community Cloud，使用者已確認三個公開入口均可開啟；本次整合未代替逐項功能驗收，仍建議測試各工具的輸入、產生與下載流程。
 - Tool 04 在第七階段已改為載入正式 TBCL 詞表與語法點資料；尚未部署的雲端服務不應標示為已驗收。
 
 
