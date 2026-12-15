@@ -23,3 +23,16 @@ textarea{min-height:90px;resize:vertical}input:focus,select:focus,textarea:focus
 .phase5-bridge{margin:18px 0;border:1px solid #d9e6d8;background:#fbfdf9}.bridge-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}.bridge-head h2{margin:5px 0}.bridge-status{background:#eaf2e8;color:#315b45;border-radius:99px;padding:7px 12px;font-size:.82rem;white-space:nowrap}.bridge-controls{display:grid;grid-template-columns:1fr 2fr;gap:12px;margin:14px 0}.bridge-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:240px;overflow:auto}.bridge-row{display:flex;gap:10px;align-items:flex-start;border:1px solid #e0e9df;border-radius:10px;padding:10px;background:white;cursor:pointer}.bridge-row small{display:block;color:#6d7b70;margin-top:3px}.bridge-row input{margin-top:4px}.bridge-bridge .actions{display:flex;gap:8px;flex-wrap:wrap}@media(max-width:650px){.bridge-controls,.bridge-rows{grid-template-columns:1fr}.bridge-head{display:block}.bridge-status{display:inline-block;margin-top:8px}}
 .platform-nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}.platform-nav a{font-size:.82rem;text-decoration:none;color:#315b45;background:#f0f5ef;border:1px solid #dfe8df;padding:7px 10px;border-radius:999px}.platform-nav a:hover,.platform-nav a:focus{background:#315b45;color:#fff}.tool-header{flex-wrap:wrap}.phase5-bridge .actions{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:760px){.platform-nav{width:100%;margin:8px 0 0;order:3}.platform-nav a{font-size:.76rem}}
+
+
+/* Unified Tool 01–10 switcher */
+.platform-nav{position:relative;z-index:40;margin-left:auto;width:auto;display:flex;align-items:center}
+.platform-menu{position:relative}
+.platform-menu>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border:1px solid #dce7da;border-radius:999px;background:#f1f6ef;color:#315b45;font-size:12px;font-weight:800;white-space:nowrap}
+.platform-menu>summary::-webkit-details-marker{display:none}
+.platform-menu[open]>summary{background:#315b45;color:#fff;border-color:#315b45}
+.platform-menu-list{position:absolute;right:0;top:calc(100% + 9px);width:min(320px,calc(100vw - 36px));display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;background:#fffefa;border:1px solid #dce7da;border-radius:14px;box-shadow:0 15px 36px rgba(24,55,42,.16)}
+.platform-menu-list a{display:flex;align-items:center;min-height:38px;padding:8px 10px;border:1px solid #edf0e8;border-radius:9px;background:#f8faf6;color:#315b45;font-size:11px;font-weight:750;text-decoration:none}
+.platform-menu-list a:hover,.platform-menu-list a:focus-visible{background:#315b45;color:#fff;border-color:#315b45}
+@media(max-width:760px){.platform-nav{width:auto;margin:8px 0 0 auto;order:3}.platform-menu-list{right:0}.tool-header{align-items:center}}
+@media(max-width:520px){.platform-nav{width:100%;margin:8px 0 0;justify-content:flex-start}.platform-menu-list{left:0;right:auto;width:min(100%,calc(100vw - 42px))}}
