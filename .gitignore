@@ -1,0 +1,18 @@
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Streamlit secrets and local credentials
+.streamlit/secrets.toml
+
+# Local teaching source files and exports
+*.xlsx
+*.xls
+*.ods
+*.csv
+*.zip
+*.log
+.DS_Store
+Thumbs.db
