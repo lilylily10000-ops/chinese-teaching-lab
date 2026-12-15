@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Chinese Teaching Lab TBCL Record",
+  "type": "object",
+  "required": [
+    "term",
+    "type",
+    "level",
+    "datasetId",
+    "sourceSheet",
+    "sourceRow",
+    "recordId"
+  ],
+  "properties": {
+    "term": {
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "enum": [
+        "詞彙",
+        "語法"
+      ]
+    },
+    "level": {
+      "type": "string",
+      "pattern": "^TBCL [1-7]\\*?$|^未標示$"
+    },
+    "levelOriginal": {
+      "type": "string"
+    },
+    "band": {
+      "type": "string"
+    },
+    "pos": {
+      "type": "string"
+    },
+    "meaning": {
+      "type": "string"
+    },
+    "example": {
+      "type": "string"
+    },
+    "pinyin": {
+      "type": "string"
+    },
+    "zhuyin": {
+      "type": "string"
+    },
+    "variant": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "version": {
+      "type": "string"
+    },
+    "publicationDate": {
+      "type": "string"
+    },
+    "retrievedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "sourceUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "license": {
+      "type": "string"
+    },
+    "sourceSheet": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sourceRow": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "recordId": {
+      "type": "string"
+    },
+    "originalRow": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "relatedTerms": {
+      "type": "string"
+    },
+    "datasetId": {
+      "type": "string"
+    },
+    "originalCells": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": true
+}

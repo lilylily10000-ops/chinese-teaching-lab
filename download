@@ -1,0 +1,25 @@
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local secrets and environment files
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+.streamlit/secrets.toml
+
+# Local teaching source files and exports
+*.xlsx
+*.xls
+*.ods
+*.csv
+*.zip
+*.log
+.DS_Store
+Thumbs.db
+
+# Static build output
+_site/

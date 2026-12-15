@@ -1,0 +1,27 @@
+name = "ctl-tool10-speaking-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-15"
+
+[vars]
+# Production should allow only the public GitHub Pages origin.
+ALLOWED_ORIGINS = "https://lilylily10000-ops.github.io"
+OPENAI_MODEL = "gpt-6-luna"
+
+# Confirm both namespace IDs are unused in this Cloudflare account before deploy.
+# Per-browser limit supports students sharing the same school or campus IP.
+[[ratelimits]]
+name = "TOOL10_CLIENT_RATE_LIMITER"
+namespace_id = "2026121601"
+
+[ratelimits.simple]
+limit = 12
+period = 60
+
+# Coarse IP-level abuse guard; set higher to avoid throttling shared classrooms.
+[[ratelimits]]
+name = "TOOL10_IP_RATE_LIMITER"
+namespace_id = "2026121602"
+
+[ratelimits.simple]
+limit = 600
+period = 60

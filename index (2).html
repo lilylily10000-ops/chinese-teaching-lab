@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Information Gap 工作單產生器｜Chinese Teaching Lab</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/tool.css"></head>
+<body>
+<header class="tool-header"><a class="brand" href="../../index.html"><span class="brand-mark">文</span><span><strong>Chinese Teaching Lab</strong><small>華語教學智慧備課平台</small></span></a><a class="back-home" href="../../index.html">← 返回首頁</a></header>
+<main class="tool-shell" data-tool="05">
+<section class="tool-intro"><span class="tool-kicker">CHINESE TEACHING LAB · TOOL 05</span><h1>Information Gap 工作單產生器</h1><p>產生資訊不對稱的 A／B 卷、口語任務與教師答案，讓學生必須互相詢問才能完成任務。</p></section>
+<div class="tool-layout"><section class="panel"><h2>設定教學需求</h2><form id="generatorForm"><div class="field-grid">
+<div class="field full"><label>活動主題（必填）</label><input name="topic" required value="租屋比較" placeholder="例如：找房子、安排週末旅行"></div>
+<div class="field"><label>活動情境類型</label><select name="scenario"><option value="housing" selected>租屋／找房子</option><option value="outing">週末活動／旅行</option><option value="course">課程／社團選擇</option><option value="campus">校園生活／服務資訊</option><option value="custom">自訂一般情境</option></select></div>
+<div class="field"><label>學生程度</label><select name="level"><option>初級</option><option selected>中級</option><option>高級</option></select></div>
+<div class="field"><label>目標語言點</label><input name="target" value="比較句、因為……所以……" placeholder="例如：如果……就……、比較句"></div>
+<div class="field"><label>比較選項數量</label><select name="items"><option value="3">3 個選項</option><option value="4" selected>4 個選項</option><option value="6">6 個選項</option></select></div>
+<div class="field"><label>活動時間</label><select name="time"><option>5–8 分鐘</option><option selected>10–15 分鐘</option><option>15–20 分鐘</option></select></div>
+<div class="field"><label>分組方式</label><select name="grouping"><option>兩人一組（A／B）</option><option>四人一組（A／B／C／D）</option></select></div>
+<div class="field full"><label>共同任務／完成目標</label><input name="goal" value="比較所有選項，選出最符合需求的一個，並說明理由。" placeholder="例如：選出最適合兩人的租屋處"></div>
+<div class="field full"><label>情境與限制（選填）</label><textarea name="scene" placeholder="例如：兩位同學預算有限，希望住在學校附近，並且需要可以養寵物的房子。"></textarea></div>
+<div class="field full"><label>已學詞彙（選填）</label><textarea name="known" placeholder="例如：租金、交通、附近、方便、合適"></textarea></div>
+<div class="field full"><label>指定資訊／自訂條件（選填）</label><textarea name="customInfo" placeholder="例如：預算每月 15,000 元以下；希望步行 10 分鐘內到捷運站。"></textarea></div>
+</div><div class="actions"><button class="btn" type="submit">產生 A／B 工作單</button><button class="btn secondary" type="reset">清除重填</button></div></form><div class="notice">設計原則：A、B 兩份工作單會共享選項名稱，但各自只看到部分資訊；缺少的欄位只能透過口語詢問取得。教師版會附完整答案表。</div></section>
+<section class="panel output-panel"><h2>產生結果</h2><p class="output-hint">可直接複製，或下載成 TXT 後列印／貼入 Word 編排。</p><textarea id="result" placeholder="設定左側條件後，按下「產生 A／B 工作單」……"></textarea><div class="actions"><button class="btn" id="copyResult" type="button">複製完整工作單</button><button class="btn secondary" id="downloadResult" type="button">下載 TXT</button></div></section></div>
+</main><footer class="tool-footer">Chinese Teaching Lab · 華語教學智慧備課平台</footer><script src="../../js/tool-app.js"></script><script src="../../js/platform.js"></script></body></html>

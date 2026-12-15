@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生詞示意圖／影片提示詞產生器｜Chinese Teaching Lab</title><link rel="stylesheet" href="../../css/style.css"><link rel="stylesheet" href="../../css/tool.css"></head>
+<body>
+<header class="tool-header"><a class="brand" href="../../index.html"><span class="brand-mark">文</span><span><strong>Chinese Teaching Lab</strong><small>華語教學智慧備課平台</small></span></a><a class="back-home" href="../../index.html">← 返回首頁</a></header>
+<main class="tool-shell" data-tool="03">
+<section class="tool-intro"><span class="tool-kicker">CHINESE TEACHING LAB · TOOL 03</span><h1>生詞示意圖／影片提示詞產生器</h1><p>將抽象或具體的生詞轉成清楚、符合學生程度的視覺生成描述。</p></section>
+<div class="tool-layout"><section class="panel"><h2>設定教學需求</h2><form id="generatorForm"><div class="field-grid">
+<div class="field full"><label>目標生詞／概念（必填）</label><textarea name="words" required placeholder="例如：合約到期、光線、隨身碟"></textarea></div>
+<div class="field"><label>素材類型</label><select name="kind"><option>單張示意圖片</option><option>連續情境圖片（3 格）</option><option>短影片（約 5–10 秒）</option><option>圖片與影片各一版</option></select></div>
+<div class="field"><label>視覺風格</label><select name="style"><option>簡單可愛 Q 版插畫</option><option>扁平化教學插畫</option><option>寫實生活照片風格</option><option>乾淨簡約圖示</option></select></div>
+<div class="field"><label>學生程度</label><select name="level"><option>初級</option><option selected>中級</option><option>高級</option></select></div>
+<div class="field"><label>畫面比例</label><select name="ratio"><option>16:9 簡報橫式</option><option>1:1 正方形</option><option>4:5 直式</option><option>9:16 手機直式</option></select></div>
+<div class="field full"><label>情境描述</label><textarea name="scene" placeholder="例如：學生拿著租屋合約，發現合約快到期，和朋友討論搬家。"></textarea></div>
+<div class="field full"><label>需要呈現的語意重點</label><textarea name="meaning" placeholder="例如：用人物表情與場景清楚呈現「可惜」的語氣。"></textarea></div>
+<div class="field full"><label>避免事項</label><textarea name="avoid" placeholder="例如：不要出現文字、水印、複雜背景或不相關物件。"></textarea></div></div>
+<div class="actions"><button class="btn" type="submit">產生內容</button><button class="btn secondary" type="reset">清除重填</button></div></form><div class="notice">此工具產生的是圖片／影片生成提示詞，不會直接呼叫外部圖像模型。</div></section>
+<section class="panel output-panel"><h2>產生結果</h2><p class="output-hint">結果會顯示在下方，可以直接複製或下載成 TXT 檔。</p><textarea id="result" placeholder="填寫左側資料後，按下「產生內容」……"></textarea><div class="actions"><button class="btn" id="copyResult" type="button">複製內容</button><button class="btn secondary" id="downloadResult" type="button">下載 TXT</button></div></section></div>
+</main><footer class="tool-footer">Chinese Teaching Lab · 華語教學智慧備課平台</footer><script src="../../js/tool-app.js"></script><script src="../../js/platform.js"></script></body></html>

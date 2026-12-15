@@ -60,7 +60,7 @@ Tool 06–08 已分別部署至 Streamlit Community Cloud，且使用者已確�
 - 工具 08 使用規則式檢查，不是完整中文文法判分器。
 - Tool 06–08 可匯入 Tool 04 的 JSON／CSV 教材資料包；匯入結果僅供教學參考，不會自動改寫官方資料庫，也不會自動判定學生程度。
 - 不要把 AI API 金鑰寫進前端 HTML／JavaScript。
-- Tool 10 的生成式 AI 後端程式已加入 `workers/tool10-ai/`；需由教師／家長等成年管理者部署 Cloudflare Worker 並設定 API Secret，之後再填入 `js/ai-config.js`。部署步驟見 `docs/TOOL10_AI_BACKEND_SETUP.md`。
+- Tool 10 的正式生成式 AI 後端位於 `workers/tool10-ai/`；使用 Cloudflare Rate Limiting binding（匿名瀏覽器識別碼＋較寬鬆的 IP 層級限制）、輸入驗證與上游逾時處理。Cloudflare 限流是區域近似值，不是嚴格全球費用上限。API 帳戶、Secret、費用與部署由家長／教師等成年管理者管理；部署後再填入 `js/ai-config.js`。部署步驟見 `docs/TOOL10_AI_BACKEND_SETUP.md`。
 
 ## 第二階段更新：Tool 01、02 教學提示詞產生器（V2）
 
