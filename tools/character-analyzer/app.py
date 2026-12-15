@@ -1,5 +1,7 @@
 import streamlit as st
 
+from tools.shared.material_import import parse_material_file
+
 st.set_page_config(page_title="漢字拆解與形近字辨識", page_icon="🈶", layout="wide")
 
 st.markdown(r"""
@@ -39,6 +41,20 @@ st.title("🈶 漢字拆解與形近字辨識")
 st.caption("Chinese Teaching Lab｜漢字結構觀察、形近字比較與練習單")
 st.info("本工具提供教學用的部件提示與辨識練習。漢字拆解可能有不同分析方式，請以字典、字源資料及教材說明核對；系統不會把簡化的部件提示當成完整字源考證。")
 
+st.subheader("Tool 04 教材資料串接")
+st.caption("Streamlit 與 GitHub Pages 位於不同網域，需先在 Tool 04 匯出 JSON／CSV，再於此處上傳。")
+uploaded_material = st.file_uploader("上傳 Tool 04 教材資料包（JSON 或 CSV）", type=["json", "csv"], key="tool06_material_file")
+material_records = []
+if uploaded_material is not None:
+    try:
+        material_records, material_datasets = parse_material_file(uploaded_material)
+        st.success(f"已匯入 {len(material_records):,} 筆教材資料，可用於查找包含目標字的詞彙。")
+        if material_datasets:
+            st.caption("資料集：" + "、".join(str(item.get("version") or item.get("id") or "未標示") for item in material_datasets[:4]))
+    except ValueError as exc:
+        st.error(f"教材資料匯入失敗：{exc}")
+
+
 known = {
     "明": ("左右結構", "日＋月", "日、月都與明亮意象有關（教學聯想）"),
     "休": ("左右結構", "亻＋木", "可用「人靠著樹休息」作為記憶聯想"),
@@ -60,6 +76,23 @@ tab1, tab2 = st.tabs(["單字拆解", "形近字練習"])
 with tab1:
     char = st.text_input("輸入一個漢字", "清", max_chars=1).strip()
     manual = st.text_input("教師可補充／修正部件（選填）", placeholder="例如：氵＋青").strip()
+
+    material_matches = [
+        record for record in material_records
+        if char and record.get("type") == "詞彙" and char in record.get("term", "")
+    ]
+    if material_matches:
+        st.subheader("Tool 04 對照詞彙")
+        for record in material_matches[:12]:
+            st.markdown(
+                f"**{record['term']}**｜{record.get('level', '未標示')}｜"
+                f"{record.get('meaning') or '尚無釋義'}"
+            )
+            if record.get("example"):
+                st.caption("例句：" + record["example"])
+    elif material_records and char:
+        st.info("匯入的 Tool 04 資料中，沒有找到包含此字的詞彙。")
+
     if char:
         if char in known:
             structure, parts, hint = known[char]
@@ -80,6 +113,8 @@ with tab1:
     if char in known:
         structure, parts, hint = known[char]
         record_lines.extend([f"結構：{structure}", f"部件提示：{manual or parts}", f"教學提示：{hint}"])
+    if material_matches:
+        record_lines.append("Tool 04 對照詞彙：" + "、".join(record.get("term", "") for record in material_matches[:12]))
     record_text = "\n".join(record_lines) + "\n"
     st.subheader("單字觀察紀錄（可複製）")
     st.code(record_text, language=None)
