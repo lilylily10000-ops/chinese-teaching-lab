@@ -19,6 +19,13 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Validate Streamlit app Python syntax
+        run: |
+          python3 -m py_compile \
+            tools/character-analyzer/app.py \
+            tools/listening-generator/app.py \
+            tools/sentence-diagnosis/app.py
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
