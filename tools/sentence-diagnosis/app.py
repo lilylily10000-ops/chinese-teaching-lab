@@ -144,8 +144,12 @@ with st.expander("使用方式與判讀提醒", expanded=False):
     st.caption("系統只檢查已設定的規則，不會理解所有語境，也不會自動替學生判定成績。")
 
 
+sample = st.selectbox("參考範例", list(SAMPLE_SENTENCES.keys()), key="sample_sentence")
+if st.button("將範例帶入句子欄位") and sample != "選擇範例（不載入）":
+    st.session_state["sentence_input"] = SAMPLE_SENTENCES[sample]
+    st.rerun()
+
 with st.form("diagnosis_form"):
-    sample = st.selectbox("參考範例", list(SAMPLE_SENTENCES.keys()))
     sentence = st.text_area(
         "輸入學生句子",
         key="sentence_input",
@@ -167,10 +171,6 @@ with st.form("diagnosis_form"):
             key="focus_input",
         )
     submitted = st.form_submit_button("開始診斷", type="primary", use_container_width=True)
-
-if sample != "選擇範例（不載入）" and st.button("將範例帶入句子欄位"):
-    st.session_state["sentence_input"] = SAMPLE_SENTENCES[sample]
-    st.rerun()
 
 if submitted:
     clean_sentence = sentence.strip()
