@@ -43,6 +43,7 @@ jobs:
           test -f _site/tools/information-gap/index.html
           test -f _site/tools/pinyin-lookup/index.html
           test -f _site/tools/speaking-companion/index.html
+          test -f _site/tools/material-database/speaking-companion.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
