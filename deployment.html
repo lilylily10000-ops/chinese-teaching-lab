@@ -32,8 +32,8 @@
     <section class="deploy-hero">
       <span class="eyebrow">PHASE 8 · PLATFORM DEPLOYMENT</span>
       <h1>平台正式部署</h1>
-      <p>六個 HTML 工具（Tool 01–05、09）使用 GitHub Pages；三個 Python 工具（Tool 06–08）分別使用 Streamlit Community Cloud。部署完成後，將 Streamlit 網址填入 <span class="path">js/deployment-links.js</span>，首頁就會自動顯示「開啟工具」。</p>
-      <span class="status">部署狀態：尚未連結使用者的 GitHub／Streamlit 帳號</span>
+      <p>Tool 01–05、09、10 使用 GitHub Pages；Tool 06–08 已分別部署至 Streamlit Community Cloud，並已連回首頁。下方保留三個雲端 App 入口與重新部署時的設定資料。</p>
+      <span class="status">目前狀態：Tool 06–08 雲端網址已連結，且已確認三個入口均可開啟</span>
     </section>
 
     <section class="deploy-card" id="github-pages">
@@ -53,10 +53,13 @@
       <h2>二、Streamlit Community Cloud｜Tool 06–08</h2>
       <p>三個 App 共用同一個 GitHub Repository，但需要分別建立三個 Streamlit App。Community Cloud 支援同一 Repository 放置多個 App，且依賴檔可放在 App 入口程式旁邊。</p>
       <h3 id="tool-06">Tool 06｜漢字拆解與形近字辨識</h3>
+      <p><a href="https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/" target="_blank" rel="noopener noreferrer">開啟 Tool 06 雲端工具 ↗</a></p>
       <ul><li>Main file path：<span class="path">tools/character-analyzer/app.py</span></li><li>Requirements：<span class="path">tools/character-analyzer/requirements.txt</span></li></ul>
       <h3 id="tool-07">Tool 07｜華語聽力教材產生器</h3>
+      <p><a href="https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/" target="_blank" rel="noopener noreferrer">開啟 Tool 07 雲端工具 ↗</a></p>
       <ul><li>Main file path：<span class="path">tools/listening-generator/app.py</span></li><li>Requirements：<span class="path">tools/listening-generator/requirements.txt</span></li></ul>
       <h3 id="tool-08">Tool 08｜華語句型診斷與修正</h3>
+      <p><a href="https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/" target="_blank" rel="noopener noreferrer">開啟 Tool 08 雲端工具 ↗</a></p>
       <ul><li>Main file path：<span class="path">tools/sentence-diagnosis/app.py</span></li><li>Requirements：<span class="path">tools/sentence-diagnosis/requirements.txt</span></li></ul>
       <h3>每個 App 的建立方式</h3>
       <ol>
@@ -76,28 +79,28 @@
       <ol>
         <li>開啟 <span class="path">js/deployment-links.js</span>。</li>
         <li>把三個空字串分別替換成 Streamlit 實際提供的 HTTPS 網址。</li>
-        <li>儲存並更新 GitHub Repository。首頁 Tool 06–08 就會從「查看部署步驟」自動切換為「開啟工具」。</li>
+        <li>儲存並更新 GitHub Repository。目前已完成網址設定；若日後更換 App 網址，再依下方設定更新即可。</li>
       </ol>
       <pre><code>window.CTL_STREAMLIT_URLS = {
-  characterAnalyzer: "https://你的Tool06網址.streamlit.app",
-  listeningGenerator: "https://你的Tool07網址.streamlit.app",
-  sentenceDiagnosis: "https://你的Tool08網址.streamlit.app"
+  characterAnalyzer: "https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/",
+  listeningGenerator: "https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/",
+  sentenceDiagnosis: "https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/"
 };</code></pre>
-      <div class="callout">不要猜測或自行編造 Streamlit 網址；必須以每個 App 部署成功後顯示的網址為準。</div>
+      <div class="callout">以上是目前已連結的網址。若重新建立 App，請使用新部署成功後實際顯示的網址取代；不要自行猜測網址。</div>
     </section>
 
     <section class="deploy-card" id="final-check">
       <h2>四、部署後驗收清單</h2>
       <ol>
-        <li>GitHub Pages 首頁可開啟，Tool 01–05、09 六個頁面均可正常進入。</li>
+        <li>GitHub Pages 首頁可開啟，Tool 01–05、09、10 頁面均可正常進入。</li>
         <li>Tool 04 顯示正式資料載入完成，資料總數為 14,005 筆；Tool 09 可用拼音或繁體字查詢 TBCL 詞彙。</li>
         <li>Tool 01／02 可讀取正式詞彙及語法資料。</li>
-        <li>三個 Streamlit App 各自可開啟，輸入、生成、複製及下載均正常。</li>
-        <li>首頁 Tool 06–08 連結各自的 Streamlit 網址，不再連到 README。</li>
+        <li>三個 Streamlit App 的入口已確認可開啟；仍需逐一測試輸入、產生、複製及下載功能。</li>
+        <li>首頁 Tool 06–08 已連結各自的 Streamlit 網址。</li>
         <li>以手機及桌面瀏覽器各測一次，並檢查錯誤訊息與頁面版面。</li>
       </ol>
     </section>
   </main>
-  <footer class="site-footer"><span>Chinese Teaching Lab</span><span>第八階段部署指南</span></footer>
+  <footer class="site-footer"><span>Chinese Teaching Lab</span><span>第九階段整合與部署指南</span></footer>
 </body>
 </html>
