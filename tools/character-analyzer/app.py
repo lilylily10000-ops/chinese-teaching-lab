@@ -1,6 +1,40 @@
 import streamlit as st
 
 st.set_page_config(page_title="漢字拆解與形近字辨識", page_icon="🈶", layout="wide")
+
+st.markdown(r"""
+<style>
+.ctl-platform-nav{margin:0 0 1.35rem;padding:1rem 1.15rem;border:1px solid #dce8dc;border-radius:18px;background:linear-gradient(120deg,#edf4ee 0%,#fffefa 100%);box-shadow:0 6px 22px rgba(35,65,45,.05)}
+.ctl-platform-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:.8rem}
+.ctl-platform-kicker{font-size:.68rem;font-weight:850;letter-spacing:.13em;color:#688871}
+.ctl-platform-name{font-size:1.08rem;font-weight:850;color:#254735;line-height:1.4}
+.ctl-platform-home{white-space:nowrap;padding:.5rem .85rem;border-radius:999px;background:#315b45;color:#fff!important;text-decoration:none!important;font-size:.78rem;font-weight:750}
+.ctl-platform-links{display:flex;flex-wrap:wrap;gap:.45rem}
+.ctl-platform-links a{display:inline-flex;align-items:center;border:1px solid #d9e5d8;border-radius:999px;padding:.42rem .7rem;background:#fffefa;color:#315b45!important;text-decoration:none!important;font-size:.76rem;font-weight:750}
+.ctl-platform-links a:hover,.ctl-platform-links a:focus-visible{background:#315b45;color:#fff!important;border-color:#315b45}
+.ctl-platform-note{margin:.7rem 0 0;color:#6c7d70;font-size:.72rem;line-height:1.6}
+@media(max-width:640px){.ctl-platform-top{align-items:flex-start;flex-direction:column}.ctl-platform-links a{font-size:.72rem}}
+</style>
+<div class="ctl-platform-nav">
+  <div class="ctl-platform-top">
+    <div><div class="ctl-platform-kicker">CHINESE TEACHING LAB · TOOLKIT</div><div class="ctl-platform-name">華語教學智慧備課平台</div></div>
+    <a class="ctl-platform-home" href="https://lilylily10000-ops.github.io/chinese-teaching-lab/" target="_blank" rel="noopener noreferrer">平台首頁 ↗</a>
+  </div>
+  <div class="ctl-platform-links">
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/vocabulary-prompt/index.html" target="_blank" rel="noopener noreferrer">01 生詞簡報</a>
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/grammar-prompt/index.html" target="_blank" rel="noopener noreferrer">02 語法簡報</a>
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/visual-generator/index.html" target="_blank" rel="noopener noreferrer">03 視覺素材</a>
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/material-database/index.html" target="_blank" rel="noopener noreferrer">04 教材資料庫</a>
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/information-gap/index.html" target="_blank" rel="noopener noreferrer">05 資訊差</a>
+    <a href="https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/" target="_blank" rel="noopener noreferrer">06 漢字拆解</a>
+    <a href="https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/" target="_blank" rel="noopener noreferrer">07 聽力教材</a>
+    <a href="https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/" target="_blank" rel="noopener noreferrer">08 句型診斷</a>
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/pinyin-lookup/index.html" target="_blank" rel="noopener noreferrer">09 拼音檢索</a>
+    <a href="https://lilylily10000-ops.github.io/chinese-teaching-lab/tools/material-database/speaking-companion.html" target="_blank" rel="noopener noreferrer">10 口說陪伴</a>
+  </div>
+  <p class="ctl-platform-note">工具 06–08 為獨立 Streamlit 雲端應用；工具 10 目前可使用規則式示範模式。</p>
+</div>""", unsafe_allow_html=True)
+
 st.title("🈶 漢字拆解與形近字辨識")
 st.caption("Chinese Teaching Lab｜漢字結構觀察、形近字比較與練習單")
 st.info("本工具提供教學用的部件提示與辨識練習。漢字拆解可能有不同分析方式，請以字典、字源資料及教材說明核對；系統不會把簡化的部件提示當成完整字源考證。")
