@@ -15,6 +15,7 @@ cp -R \
   "$ROOT/tools/visual-generator" \
   "$ROOT/tools/material-database" \
   "$ROOT/tools/information-gap" \
+  "$ROOT/tools/pinyin-lookup" \
   "$SITE/tools/"
 touch "$SITE/.nojekyll"
 
