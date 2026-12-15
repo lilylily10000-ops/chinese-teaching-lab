@@ -48,6 +48,16 @@ jobs:
           test -s workers/tool10-ai/src/index.js
           node --check js/ai-config.js
           node --input-type=module --check < workers/tool10-ai/src/index.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('_site/tools/material-database/speaking-companion.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          if len(scripts) != 1:
+              raise SystemExit(f'Expected one inline Tool 10 script, found {len(scripts)}')
+          Path('/tmp/tool10-inline.js').write_text(scripts[0], encoding='utf-8')
+          PY
+          node --check /tmp/tool10-inline.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
