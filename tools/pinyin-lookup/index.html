@@ -220,8 +220,8 @@
     function selectRecord(record) {
       activeRecord = record;
       setText("selectedTerm", record.term);
-      setText("selectedPinyin", record.pinyin);
-      setText("selectedZhuyin", record.zhuyin);
+      setText("selectedPinyin", record.pinyin, "原始資料未提供拼音");
+      setText("selectedZhuyin", record.zhuyin, "原始資料未提供注音");
       setText("selectedType", record.type);
       setText("selectedLevel", record.level);
       setText("selectedCategory", record.category);
@@ -313,7 +313,7 @@
           resultCount.textContent = "0 筆";
           return;
         }
-        matches = vocabulary.filter(record => pinyinKey(record.pinyin).includes(key));
+        matches = vocabulary.filter(record => record.pinyin && pinyinKey(record.pinyin).includes(key));
         matches.sort((a, b) => {
           const pa = pinyinKey(a.pinyin);
           const pb = pinyinKey(b.pinyin);
@@ -440,9 +440,12 @@
         if (!response.ok) throw new Error("HTTP " + response.status);
         const data = await response.json();
         vocabulary = (data.records || []).filter(record =>
-          record.type === "詞彙" && record.term && record.pinyin
+          record.type === "詞彙" && record.term
         );
-        statusLine.textContent = "已載入 " + vocabulary.length.toLocaleString("zh-TW") + " 筆 TBCL 詞彙資料，可輸入拼音或繁體漢字查詢。";
+        const pinyinCount = vocabulary.filter(record => record.pinyin).length;
+        statusLine.textContent = "已載入 " + vocabulary.length.toLocaleString("zh-TW") +
+          " 筆 TBCL 詞彙與附錄資料，其中 " + pinyinCount.toLocaleString("zh-TW") +
+          " 筆有拼音欄位；可輸入拼音或繁體漢字查詢。";
         resultCount.textContent = vocabulary.length.toLocaleString("zh-TW") + " 筆詞彙";
         searchInput.value = "好";
         searchRecords();
