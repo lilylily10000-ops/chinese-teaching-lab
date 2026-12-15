@@ -64,6 +64,33 @@ jobs:
           PY
           node --check /tmp/tool10-inline.js
 
+      - name: Verify integrated navigation and deployed app entries
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          homepage = Path('_site/index.html').read_text(encoding='utf-8')
+          deployment = Path('_site/deployment.html').read_text(encoding='utf-8')
+          expected = [
+              'https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/',
+              'https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/',
+              'https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/',
+          ]
+          for url in expected:
+              if url not in deployment:
+                  raise SystemExit(f'Missing deployed app URL in deployment guide: {url}')
+          if homepage.count('data-streamlit-app=') != 3:
+              raise SystemExit('Expected homepage cards for all three Streamlit apps.')
+          for path in [
+              'tools/character-analyzer/app.py',
+              'tools/listening-generator/app.py',
+              'tools/sentence-diagnosis/app.py',
+          ]:
+              source = Path(path).read_text(encoding='utf-8')
+              if 'ctl-platform-nav' not in source:
+                  raise SystemExit(f'Missing shared platform banner: {path}')
+          print('Integrated navigation and Streamlit URL checks passed.')
+          PY
+
       - name: Upload complete source project artifact
         uses: actions/upload-artifact@v4
         with:
@@ -93,30 +120,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-      - name: Verify integrated navigation and deployed app entries
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          homepage = Path('_site/index.html').read_text(encoding='utf-8')
-          deployment = Path('_site/deployment.html').read_text(encoding='utf-8')
-          expected = [
-              'https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/',
-              'https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/',
-              'https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/',
-          ]
-          for url in expected:
-              if url not in deployment:
-                  raise SystemExit(f'Missing deployed app URL in deployment guide: {url}')
-          if homepage.count('data-streamlit-app=') != 3:
-              raise SystemExit('Expected homepage cards for all three Streamlit apps.')
-          for path in [
-              'tools/character-analyzer/app.py',
-              'tools/listening-generator/app.py',
-              'tools/sentence-diagnosis/app.py',
-          ]:
-              source = Path(path).read_text(encoding='utf-8')
-              if 'ctl-platform-nav' not in source:
-                  raise SystemExit(f'Missing shared platform banner: {path}')
-          print('Integrated navigation and Streamlit URL checks passed.')
-          PY
