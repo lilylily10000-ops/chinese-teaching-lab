@@ -1,0 +1,141 @@
+name: Deploy Chinese Teaching Lab to GitHub Pages
+
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+
+concurrency:
+  group: "github-pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate Streamlit app Python syntax
+        run: |
+          python3 -m py_compile \
+            tools/character-analyzer/app.py \
+            tools/listening-generator/app.py \
+            tools/sentence-diagnosis/app.py
+
+      - name: Install regression-test dependency
+        run: python3 -m pip install -r tests/requirements.txt
+
+      - name: Run full Python regression suite
+        run: |
+          PYTHONPATH=. python3 -m unittest discover -s tests -p '*.py' -v
+
+      - name: Run Tool 10 Worker tests
+        run: node --test workers/tool10-ai/tests/worker.test.mjs
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Assemble static website
+        run: bash scripts/build-pages.sh
+
+      - name: Verify static site output
+        run: |
+          test -s _site/index.html
+          test -s _site/data/official-dataset.json
+          test -f _site/tools/vocabulary-prompt/index.html
+          test -f _site/tools/grammar-prompt/index.html
+          test -f _site/tools/visual-generator/index.html
+          test -f _site/tools/material-database/index.html
+          test -f _site/tools/information-gap/index.html
+          test -f _site/tools/pinyin-lookup/index.html
+          test -f _site/tools/speaking-companion/index.html
+          test -f _site/tools/material-database/speaking-companion.html
+          test -s _site/js/ai-config.js
+          test -s _site/js/platform.js
+          grep -q 'platform.js' _site/tools/pinyin-lookup/index.html
+          grep -q 'STREAMLIT APP · ONLINE' _site/index.html
+          test -s workers/tool10-ai/src/index.js
+          node --check js/ai-config.js
+          node --check js/platform.js
+          node --check js/deployment-links.js
+          node --input-type=module --check < workers/tool10-ai/src/index.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path('_site/tools/material-database/speaking-companion.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
+          if len(scripts) != 1:
+              raise SystemExit(f'Expected one inline Tool 10 script, found {len(scripts)}')
+          Path('/tmp/tool10-inline.js').write_text(scripts[0], encoding='utf-8')
+          PY
+          node --check /tmp/tool10-inline.js
+          test -s tools/shared/material_import.py
+          grep -q 'file_uploader' tools/character-analyzer/app.py
+          grep -q 'file_uploader' tools/listening-generator/app.py
+          grep -q 'file_uploader' tools/sentence-diagnosis/app.py
+
+      - name: Verify integrated navigation and deployed app entries
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          homepage = Path('_site/index.html').read_text(encoding='utf-8')
+          deployment = Path('_site/deployment.html').read_text(encoding='utf-8')
+          expected = [
+              'https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/',
+              'https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/',
+              'https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/',
+          ]
+          for url in expected:
+              if url not in deployment:
+                  raise SystemExit(f'Missing deployed app URL in deployment guide: {url}')
+          if homepage.count('data-streamlit-app=') != 3:
+              raise SystemExit('Expected homepage cards for all three Streamlit apps.')
+          for path in [
+              'tools/character-analyzer/app.py',
+              'tools/listening-generator/app.py',
+              'tools/sentence-diagnosis/app.py',
+          ]:
+              source = Path(path).read_text(encoding='utf-8')
+              if 'ctl-platform-nav' not in source:
+                  raise SystemExit(f'Missing shared platform banner: {path}')
+          print('Integrated navigation and Streamlit URL checks passed.')
+          PY
+
+      - name: Upload complete source project artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chinese-teaching-lab-source
+          path: |
+            .
+            !.git/**
+            !_site/**
+          if-no-files-found: error
+          compression-level: 6
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

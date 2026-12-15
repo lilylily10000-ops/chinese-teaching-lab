@@ -1,0 +1,189 @@
+{
+  "schemaVersion": 3,
+  "createdAt": "2026-12-14",
+  "status": "official-data-imported",
+  "notes": [
+    "Official source workbooks were uploaded by the user and read directly from their XLSX files.",
+    "The 13,290 figure refers to the main TBCL 2026 revised word list only; appendix reference rows are counted separately.",
+    "The grammar-point workbook is a separate file whose filename shows 112-01-04; its version is not relabeled as 2026.",
+    "Original header-value pairs, source worksheet names, and Excel row numbers are preserved per record.",
+    "Same-name grammar entries at different levels remain separate records; V下 occurs at TBCL 3 and TBCL 4*."
+  ],
+  "datasets": [
+    {
+      "id": "naer-tbcl-wordlist-2026-revised",
+      "kind": "wordlist",
+      "title": "TBCL華語文詞表2026修訂版",
+      "source": "國家教育研究院",
+      "version": "TBCL華語文詞表2026修訂版",
+      "publicationDate": "2026-11-30",
+      "sourceFile": "TBCL華語文詞表2026修訂版(含主詞表與附錄)_1130.xlsx",
+      "mainWordCount": 13290,
+      "appendixAffixoidCount": 73,
+      "appendixExtendedWordCount": 146,
+      "recordCount": 13509,
+      "sourceUrl": "https://coct.naer.edu.tw/page.jsp?ID=41",
+      "license": "CC BY（國教院文件下載頁標示：姓名標示）",
+      "retrievedAt": "2026-12-14T21:56:32+08:00",
+      "status": "imported-and-verified",
+      "filename": "TBCL華語文詞表2026修訂版(含主詞表與附錄)_1130.xlsx",
+      "sha256": "9fe857fb31b0dc4599ec1d422880240e82f6953bcf19bd35af169f8585395911"
+    },
+    {
+      "id": "naer-tbcl-grammar-points-1120104",
+      "kind": "grammar",
+      "title": "臺灣華語文能力基準語法點表",
+      "source": "國家教育研究院",
+      "version": "臺灣華語文能力基準語法點表（原檔名標示112-01-04）",
+      "publicationDate": "112-01-04（原檔名標示）",
+      "sourceFile": "臺灣華語文能力基準語法點表_112-01-04(1) (1).xlsx",
+      "recordCount": 496,
+      "sourceUrl": "https://coct.naer.edu.tw/page.jsp?ID=41",
+      "license": "CC BY（國教院文件下載頁標示：姓名標示）",
+      "retrievedAt": "2026-12-14T21:56:32+08:00",
+      "status": "imported-and-verified",
+      "filename": "臺灣華語文能力基準語法點表_112-01-04(1) (1).xlsx",
+      "sha256": "2b19523e2f7e63afaacdd80a988f9738af4057c37066ac69e67818bef79781e2"
+    }
+  ],
+  "worksheets": [
+    {
+      "sheet": "【主詞表】TBCL華語文詞表2026修訂版",
+      "records": 13290,
+      "headerRow": 1,
+      "uniqueTerms": 13290,
+      "duplicateTermRows": 0,
+      "blankFields": {
+        "參考詞（異形詞）": 13128
+      },
+      "levelCounts": {
+        "TBCL 1": 183,
+        "TBCL 1*": 217,
+        "TBCL 2": 200,
+        "TBCL 2*": 202,
+        "TBCL 3": 230,
+        "TBCL 3*": 237,
+        "TBCL 4": 699,
+        "TBCL 4*": 741,
+        "TBCL 5": 2642,
+        "TBCL 6": 3854,
+        "TBCL 7": 4085
+      },
+      "headers": [
+        "序號",
+        "詞語",
+        "等級",
+        "注音",
+        "漢語拼音",
+        "參考詞（異形詞）"
+      ]
+    },
+    {
+      "sheet": "【附錄一】類詞綴參考表",
+      "records": 73,
+      "headerRow": 1,
+      "uniqueTerms": 73,
+      "duplicateTermRows": 0,
+      "blankFields": {},
+      "levelCounts": {
+        "TBCL 1": 3,
+        "TBCL 1*": 3,
+        "TBCL 2": 3,
+        "TBCL 2*": 4,
+        "TBCL 3": 6,
+        "TBCL 3*": 7,
+        "TBCL 4": 7,
+        "TBCL 4*": 8,
+        "TBCL 5": 28,
+        "TBCL 6": 4
+      },
+      "headers": [
+        "序號",
+        "類詞綴",
+        "等級",
+        "說明",
+        "相關詞彙"
+      ]
+    },
+    {
+      "sheet": "【附錄二】延伸詞語參考表",
+      "records": 146,
+      "headerRow": 1,
+      "uniqueTerms": 146,
+      "duplicateTermRows": 0,
+      "blankFields": {
+        "參考詞（異形詞）": 144
+      },
+      "levelCounts": {
+        "TBCL 6": 32,
+        "TBCL 7": 68,
+        "TBCL 4": 7,
+        "TBCL 5": 29,
+        "TBCL 1": 1,
+        "TBCL 2*": 5,
+        "TBCL 3": 1,
+        "TBCL 3*": 1,
+        "TBCL 4*": 2
+      },
+      "headers": [
+        "序號",
+        "詞語",
+        "等級",
+        "注音",
+        "漢語拼音",
+        "參考詞（異形詞）",
+        "類型"
+      ]
+    },
+    {
+      "sheet": "臺灣華語文能力基準語法點表_112-01-04",
+      "records": 496,
+      "headerRow": 1,
+      "uniqueTerms": 495,
+      "duplicateTermRows": 1,
+      "blankFields": {},
+      "levelCounts": {
+        "基礎 TBCL 1": 7,
+        "基礎 TBCL 1*": 8,
+        "基礎 TBCL 2": 46,
+        "基礎 TBCL 2*": 46,
+        "基礎 TBCL 3": 58,
+        "基礎 TBCL 3*": 76,
+        "進階 TBCL 4": 67,
+        "進階 TBCL 4*": 82,
+        "進階 TBCL 5": 106
+      },
+      "headers": [
+        "序號",
+        "語法點",
+        "等別",
+        "級別",
+        "例句"
+      ]
+    }
+  ],
+  "totalRecords": 14005,
+  "quality": {
+    "errors": 0,
+    "warnings": 0,
+    "warningSamples": [],
+    "duplicateGrammarTermsPreserved": {
+      "V下": [
+        [
+          "TBCL 3",
+          "基礎",
+          140,
+          "他們選了一個離門口最近的位子坐下。"
+        ],
+        [
+          "TBCL 4*",
+          "進階",
+          373,
+          "他以很低的價格買下這棟房子。"
+        ]
+      ]
+    }
+  },
+  "retrievedAt": "2026-12-14T21:56:32+08:00",
+  "sourceUrl": "https://coct.naer.edu.tw/page.jsp?ID=41"
+}
