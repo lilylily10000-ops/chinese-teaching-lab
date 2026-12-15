@@ -73,8 +73,12 @@
 <div class="field"><label for="csvFile">選擇官方 XLSX／ODS 或 CSV 檔案</label><input id="csvFile" type="file" accept=".xlsx,.xls,.ods,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.oasis.opendocument.spreadsheet,text/csv"></div>
 <div class="field"><label for="importKind">資料類型</label><select id="importKind"><option value="auto">自動辨識（依檔名／工作表）</option><option value="wordlist">TBCL 2026 詞語表（含附錄）</option><option value="grammar">TBCL 語法點表</option></select></div>
 </div>
+<div class="db-result" style="margin:12px 0;background:#f3f7f1;border-color:#dce8da">
+<strong>跨工具資料串接</strong>
+<p class="muted">Tool 01、02 與 Tool 10 位於同一個 GitHub Pages 網域，會讀取本瀏覽器的官方資料與自訂匯入紀錄。Tool 06–08 位於獨立的 Streamlit 網域，請先按「匯出跨工具 JSON／備份」，再到對應工具上傳這份 JSON；也可使用「匯出目前資料」產生 CSV。</p>
+</div>
 <p class="muted">XLSX／ODS 讀取會使用 SheetJS 瀏覽器元件（首次匯入需連線載入）。CSV 可直接匯入。欄位名稱會由系統辨識；原始欄位會一併保留於 JSON 備份。</p>
-<div class="db-actions"><button class="btn" id="importCsv" type="button">匯入並檢查資料</button><button class="btn secondary" id="exportJson" type="button">匯出 JSON 備份</button><button class="btn secondary" id="downloadTemplate" type="button">下載 CSV 範本</button><button class="btn secondary" id="exportAll" type="button">匯出目前資料</button><button class="btn danger" id="resetDemo" type="button">重設內建資料</button></div>
+<div class="db-actions"><button class="btn" id="importCsv" type="button">匯入並檢查資料</button><button class="btn secondary" id="exportJson" type="button">匯出跨工具 JSON／備份</button><button class="btn secondary" id="downloadTemplate" type="button">下載 CSV 範本</button><button class="btn secondary" id="exportAll" type="button">匯出目前資料</button><button class="btn danger" id="resetDemo" type="button">重設內建資料</button></div>
 <div id="importStatus" class="db-result" hidden aria-live="polite"></div><div id="datasetManifest" class="db-result" hidden></div><div class="db-result"><strong>資料品質檢查</strong><p class="muted">匯入時檢查項目名稱、資料類型、程度格式、重複紀錄與來源追溯欄位；詞表沒有釋義／例句時會保留空白，不會自行補造。</p><div id="qualityStatus" class="checklist" aria-live="polite"><span class="muted">尚未執行檢查。</span></div></div>
 </section>
 
