@@ -16,6 +16,7 @@ cp -R \
   "$ROOT/tools/material-database" \
   "$ROOT/tools/information-gap" \
   "$ROOT/tools/pinyin-lookup" \
+  "$ROOT/tools/speaking-companion" \
   "$SITE/tools/"
 touch "$SITE/.nojekyll"
 
