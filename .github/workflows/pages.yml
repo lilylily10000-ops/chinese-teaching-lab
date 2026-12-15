@@ -26,6 +26,10 @@ jobs:
             tools/listening-generator/app.py \
             tools/sentence-diagnosis/app.py
 
+      - name: Test Tool 04 material handoff
+        run: |
+          PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_tool04_handoff.py' -v
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -52,6 +56,10 @@ jobs:
           node --check js/ai-config.js
           node --check js/platform.js
           node --check js/deployment-links.js
+          test -s tools/shared/material_import.py
+          grep -q 'file_uploader' tools/character-analyzer/app.py
+          grep -q 'file_uploader' tools/listening-generator/app.py
+          grep -q 'file_uploader' tools/sentence-diagnosis/app.py
           node --input-type=module --check < workers/tool10-ai/src/index.js
           python3 - <<'PY'
           import re
