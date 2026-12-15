@@ -1,6 +1,8 @@
 import re
 import streamlit as st
 
+from tools.shared.material_import import parse_material_file
+
 st.set_page_config(page_title="華語聽力教材產生器", page_icon="🎧", layout="wide")
 
 st.markdown(r"""
@@ -39,6 +41,30 @@ st.markdown(r"""
 st.title("🎧 華語聽力教材產生器")
 st.caption("Chinese Teaching Lab｜從課文或主題建立聽力練習")
 st.info("此版本會依據教師提供的內容建立聽力稿與題目草稿；不會自動合成語音。教師請先核對答案與程度適切性。")
+
+st.subheader("Tool 04 教材資料串接")
+st.caption("先在 Tool 04 匯出 JSON／CSV 資料包，再上傳至此處。可輸入本課要參照的詞彙或語法點名稱。")
+uploaded_material = st.file_uploader("上傳 Tool 04 教材資料包（JSON 或 CSV）", type=["json", "csv"], key="tool07_material_file")
+material_records = []
+if uploaded_material is not None:
+    try:
+        material_records, material_datasets = parse_material_file(uploaded_material)
+        st.success(f"已匯入 {len(material_records):,} 筆教材資料。")
+        if material_datasets:
+            st.caption("資料集：" + "、".join(str(item.get("version") or item.get("id") or "未標示") for item in material_datasets[:4]))
+    except ValueError as exc:
+        st.error(f"教材資料匯入失敗：{exc}")
+
+material_term_text = st.text_input("本課目標詞彙／語法（可多個，以頓號分隔）", key="tool07_material_terms")
+requested_material_terms = {term.strip() for term in material_term_text.replace("，", "、").split("、") if term.strip()}
+selected_materials = [record for record in material_records if record.get("term") in requested_material_terms]
+if requested_material_terms and material_records:
+    matched_terms = {record.get("term") for record in selected_materials}
+    missing_terms = sorted(requested_material_terms - matched_terms)
+    st.caption(f"Tool 04 對照到 {len(matched_terms)} 個項目。" + (f" 未找到：{'、'.join(missing_terms)}。" if missing_terms else ""))
+    for record in selected_materials[:10]:
+        st.write(f"• {record['term']}｜{record.get('type', '')}｜{record.get('level', '未標示')}：{record.get('meaning') or '尚無釋義'}")
+
 
 
 def sentences_from(text: str) -> list[str]:
@@ -95,6 +121,7 @@ if submitted:
             "mode": mode,
             "num": num,
             "focus": focus.strip() or "教師自訂",
+            "materials": selected_materials,
         }
         st.success("已建立聽力教材草稿！")
 
@@ -109,7 +136,15 @@ if "listen_data" in st.session_state:
     questions = generate_questions(active_script, data["mode"], data["num"])
     generated_questions = "\n\n".join(questions) if questions else "（尚未產生題目）"
     st.text_area("題目（可編輯）", generated_questions, height=260, key="edited_questions")
-    st.subheader("三、教師使用建議")
+    st.subheader("三、Tool 04 教材參照")
+    if data.get("materials"):
+        for record in data["materials"][:10]:
+            st.write(f"- {record['term']}｜{record.get('type', '')}｜{record.get('level', '未標示')}：{record.get('meaning') or '尚無釋義'}")
+            if record.get("example"):
+                st.caption("例句：" + record["example"])
+    else:
+        st.caption("本次未選用 Tool 04 詞彙／語法參照資料。")
+    st.subheader("四、教師使用建議")
     st.write(f"- 程度：{data['level']}；主題：{data['topic']}")
     st.write(f"- 理解重點：{data['focus']}")
     st.write("- 第一遍：掌握主旨；第二遍：記錄細節；第三遍：核對答案與語言線索。")
@@ -120,6 +155,11 @@ if "listen_data" in st.session_state:
         f"{st.session_state.get('edited_script', data['source'])}\n\n【理解題】\n"
         f"{st.session_state.get('edited_questions', generated_questions)}"
     )
+    if data.get("materials"):
+        export += "\\n\\n【Tool 04 教材參照】\\n" + "\\n".join(
+            f"- {item['term']}｜{item.get('type', '')}｜{item.get('level', '未標示')}｜{item.get('meaning') or '尚無釋義'}｜例句：{item.get('example') or '未提供'}"
+            for item in data["materials"][:10]
+        )
     st.subheader("完整教材（可複製）")
     st.code(export, language=None)
     st.download_button("下載聽力教材 TXT", export, file_name="華語聽力教材.txt", mime="text/plain")
