@@ -17,7 +17,7 @@ class ProjectStructureTests(unittest.TestCase):
         html = (ROOT / "index.html").read_text(encoding="utf-8")
         soup = BeautifulSoup(html, "html.parser")
         cards = soup.select(".tool-card")
-        self.assertEqual(len(cards), 8)
+        self.assertEqual(len(cards), 10)
 
     def test_local_html_assets_exist(self):
         pages = [ROOT / "index.html", *ROOT.glob("tools/*/index.html")]
@@ -196,10 +196,10 @@ class PythonLogicTests(unittest.TestCase):
     def test_sentence_diagnosis_respects_focus(self):
         fn = self._load_function("tools/sentence-diagnosis/app.py", "analyze", {"re": re})
         sentence = "我昨天去學校了圖書館。"
-        self.assertIn("可能的語序問題", [x[0] for x in fn(sentence, ["語序"])])
+        self.assertIn("語序線索", [x[0] for x in fn(sentence, ["語序"])])
         self.assertIn("未發現所選規則可辨識的明顯問題", [x[0] for x in fn(sentence, ["量詞"])])
-        self.assertIn("量詞搭配提醒", [x[0] for x in fn("我想買一個水。", ["量詞"])])
-        self.assertIn("程度副詞／搭配提醒", [x[0] for x in fn("這部電影非常很好看。", ["詞語搭配"])])
+        self.assertIn("量詞搭配線索", [x[0] for x in fn("我想買一個水。", ["量詞"])])
+        self.assertIn("程度副詞搭配線索", [x[0] for x in fn("這部電影非常很好看。", ["詞語搭配"])])
 
     def test_python_apps_compile(self):
         files = list(ROOT.glob("tools/*/app.py"))
@@ -245,12 +245,15 @@ class FakeStreamlit:
     def write(self, *args, **kwargs): pass
     def metric(self, *args, **kwargs): pass
     def file_uploader(self, label, **kwargs): return self.inputs.get(label)
+    def expander(self, *args, **kwargs): return FakeContainer()
+    def container(self, *args, **kwargs): return FakeContainer()
 
     def tabs(self, labels):
         return [FakeContainer() for _ in labels]
 
     def columns(self, count):
-        return [self for _ in range(count)]
+        number = count if isinstance(count, int) else len(count)
+        return [self for _ in range(number)]
 
     def form(self, *args, **kwargs):
         return FakeContainer()
@@ -340,8 +343,8 @@ class StreamlitAppSmokeTests(unittest.TestCase):
             "希望檢查的面向": ["語序"],
         })
         self.assertIn("下載診斷紀錄 TXT", app.downloads)
-        self.assertTrue(any("可能的語序問題" in code for code in app.codes))
+        self.assertTrue(any("語序線索" in code for code in app.codes))
 
         empty = self._run_app("tools/sentence-diagnosis/app.py", {"輸入學生句子": ""})
-        self.assertIn("請先輸入一個句子。", empty.errors)
+        self.assertTrue(any("請先輸入一個句子" in error for error in empty.errors))
         self.assertNotIn("下載診斷紀錄 TXT", empty.downloads)
