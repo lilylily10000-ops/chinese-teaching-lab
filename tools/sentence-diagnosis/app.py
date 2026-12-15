@@ -34,15 +34,35 @@ def analyze(sentence: str, focus: list[str]) -> list[tuple[str, str, str]]:
     findings: list[tuple[str, str, str]] = []
     selected = set(focus or [])
 
-    if "語序" in selected and re.search(
-        r"去.{0,8}了.{0,8}(學校|公司|圖書館|餐廳|醫院)",
-        sentence,
-    ):
-        findings.append((
-            "語序線索",
-            "句子中「去、了、地點」的排列可能需要檢查。",
-            "若「了」表示動作完成，常見說法是「我昨天去了圖書館」。請先確認原句想表達的時間與動作。",
-        ))
+    if "語序" in selected:
+        # Preserve both location components when a learner places 了
+        # between a location modifier and its head noun.
+        location_pattern = re.search(
+            r"(?P<prefix>.*?)去(?P<modifier>[^，。！？；]{1,8})了"
+            r"(?P<place>學校|公司|圖書館|餐廳|醫院)",
+            sentence,
+        )
+        if location_pattern:
+            prefix = location_pattern.group("prefix")
+            modifier = location_pattern.group("modifier")
+            place = location_pattern.group("place")
+            suffix = sentence[location_pattern.end():]
+            joined_form = f"{prefix}去了{modifier}{place}{suffix}"
+            possessive_form = f"{prefix}去{modifier}的{place}{suffix}"
+            findings.append((
+                "語序線索",
+                "句子中「去、了、地點」的排列可能需要檢查。",
+                f"請先確認原意。若「{modifier}」與「{place}」合起來表示目的地，"
+                f"可改為「{joined_form}」；若表示所屬關係，也可說「{possessive_form}」。"
+                "以上是依原句保留地點資訊的參考說法，仍請依實際語境選擇。",
+            ))
+        elif re.search(r"去.{0,8}了.{0,8}(學校|公司|圖書館|餐廳|醫院)", sentence):
+            findings.append((
+                "語序線索",
+                "句子中「去、了、地點」的排列可能需要檢查。",
+                "若「了」表示動作完成，常見語序是「去＋了＋地點」，例如「我昨天去了圖書館」。"
+                "請確認原句想表達的時間與目的地。",
+            ))
 
     if "了／過／著" in selected:
         if re.search(r"了.{0,6}了|過.{0,6}過|著.{0,6}著", sentence):
