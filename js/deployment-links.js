@@ -7,7 +7,7 @@
 window.CTL_STREAMLIT_URLS = {
   characterAnalyzer: "https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/",
   listeningGenerator: "https://chinese-teaching-lab-5it8sdked4k7yshyfmm3wc.streamlit.app/",
-  sentenceDiagnosis: ""
+  sentenceDiagnosis: "https://chinese-teaching-lab-5ux8vxvc66gcp76bdp4g7v.streamlit.app/"
 };
 
 document.addEventListener("DOMContentLoaded", () => {
