@@ -70,7 +70,7 @@
         <li>按下 Deploy，等待 App 啟動；確認畫面可操作後，複製該 App 的公開網址。</li>
         <li>重複以上步驟，完成另外兩個 App。</li>
       </ol>
-      <div class="callout">三個 App 目前不需要 Secrets 或 API Key。每個 App 的 <span class="path">requirements.txt</span> 已獨立放在入口程式旁。根目錄 <span class="path">.streamlit/config.toml</span> 提供共用森林綠主題設定；三個 App 的依賴版本固定為 Streamlit 1.68.0。</div>
+      <div class="callout">三個 App 目前不需要 Secrets 或 API Key。每個 App 的 <span class="path">requirements.txt</span> 已獨立放在入口程式旁。根目錄 <span class="path">.streamlit/config.toml</span> 提供共用森林綠主題設定；三個 App 的依賴版本固定為 Streamlit 1.68.0。Tool 06–08 現在可上傳 Tool 04 匯出的 JSON／CSV 教材資料包；檔案上限 40 MB。不同 Streamlit App 不會共享上傳狀態，需在每個 App 分別上傳。</div>
       <div class="deploy-links"><a href="https://share.streamlit.io/" target="_blank" rel="noopener noreferrer">開啟 Streamlit Community Cloud</a><a class="secondary" href="https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy" target="_blank" rel="noopener noreferrer">Streamlit 官方部署說明</a></div>
     </section>
 
@@ -89,7 +89,19 @@
       <div class="callout">以上是目前已連結的網址。若重新建立 App，請使用新部署成功後實際顯示的網址取代；不要自行猜測網址。</div>
     </section>
 
-    <section class="deploy-card" id="final-check">
+        <section class="deploy-card" id="tool04-handoff">
+      <h2>Tool 04 → Tool 06–08｜跨網域教材資料交接</h2>
+      <ol>
+        <li>先開啟 Tool 04，整理或匯入本次教學要使用的詞彙／語法資料。</li>
+        <li>按「匯出跨工具 JSON／備份」下載完整資料包；如需較小檔案，可使用「匯出目前資料」CSV。</li>
+        <li>開啟 Tool 06、07 或 08，在「Tool 04 教材資料串接」區上傳剛才下載的檔案。</li>
+        <li>Tool 06 會對照包含指定漢字的詞彙；Tool 07、08 可輸入詞彙／語法點名稱，將參照資料加入輸出內容。</li>
+        <li>切換到另一個 Streamlit 工具時，請重新上傳資料包；各 App 的上傳檔案不會互相共享。</li>
+      </ol>
+      <div class="callout">Tool 01、02、10 與 Tool 04 在同一個 GitHub Pages 網域，能讀取瀏覽器中同一份自訂資料。Tool 06–08 使用不同的 Streamlit 子網域，不能直接存取 Tool 04 的 localStorage，因此必須透過 JSON／CSV 匯出與上傳。匯入資料只作教學參考，請教師核對來源、版本、程度與例句。</div>
+    </section>
+
+<section class="deploy-card" id="final-check">
       <h2>四、部署後驗收清單</h2>
       <ol>
         <li>GitHub Pages 首頁可開啟，Tool 01–05、09、10 頁面均可正常進入。</li>
