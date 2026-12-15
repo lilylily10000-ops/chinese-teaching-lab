@@ -5,7 +5,7 @@
  * to the matching deployment instructions instead of a broken app URL.
  */
 window.CTL_STREAMLIT_URLS = {
-  characterAnalyzer: "",
+  characterAnalyzer: "https://chinese-teaching-lab-cu4u3bx4cqwxk2gpbzzu9p.streamlit.app/",
   listeningGenerator: "",
   sentenceDiagnosis: ""
 };
