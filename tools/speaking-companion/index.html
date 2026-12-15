@@ -72,7 +72,7 @@
 <header class="tool-header"><a class="brand" href="../../index.html"><span class="brand-mark">文</span><span><strong>Chinese Teaching Lab</strong><small>華語教學智慧備課平台</small></span></a><a class="back-home" href="../../index.html">← 返回首頁</a></header>
 <main class="speak-shell" data-tool="10">
 <section class="speak-hero"><span class="speak-kicker">CHINESE TEACHING LAB · TOOL 10 · SPEAKING COMPANION</span><h1>AI 情境式華語口說陪伴</h1><p>選擇華語程度與生活情境，透過角色扮演完成溝通任務。練習時可查看拼音、英文提示、情境詞彙與句型，結束後取得學習紀錄與教師回饋。</p>
-<div class="mode-note"><strong>目前運作模式</strong><span>本版本提供可操作的情境對話練習、語音輸入／朗讀與規則式回饋。尚未連接生成式 AI 後端，因此不會將模擬回應標示為真正的即時 AI。瀏覽器語音功能依裝置與權限而定。</span></div></section>
+<div class="mode-note"><strong>目前運作模式</strong><span id="aiConnectionNote">本版保留規則式示範對話。完成教師／管理者的後端部署與網址設定後，才會啟用真正的生成式 AI。API 金鑰只放在後端 Secret，不會放入公開網頁。瀏覽器語音功能依裝置與權限而定。</span></div></section>
 <div class="speak-grid">
 <aside class="speak-panel">
 <h2>設定你的口說任務</h2>
@@ -111,10 +111,12 @@
 </div>
 </main>
 <footer class="tool-footer">Chinese Teaching Lab · 華語教學智慧備課平台 · Tool 10 情境口說練習版</footer>
+<script src="../../js/ai-config.js"></script>
 <script>
 (()=>{
 "use strict";
 const $=id=>document.getElementById(id);
+const aiEndpoint=()=>String(window.CTL_AI_CONFIG?.TOOL10_ENDPOINT||"").trim();
 const scenarios={
  restaurant:{title:"餐廳點餐",role:"服務人員",desc:"你走進一家餐廳，服務人員會協助你完成點餐。請詢問餐點、選擇飲料並確認訂單。",task:"向服務人員點一份餐點和一杯飲料，並確認總金額。",steps:["說明想點的餐點","選擇飲料或提出需求","確認價格或訂單"],keywords:["點","要","想","飲料","餐","多少"],vocab:["點餐","推薦","飲料","菜單","牛肉麵","價格"],phrases:[["請問有沒有……？","May I ask if you have...?","Qǐngwèn yǒu méiyǒu...? "],["我想要……","I would like...","Wǒ xiǎng yào..."],["請問總共多少錢？","How much is it in total?","Qǐngwèn zǒnggòng duōshǎo qián?"]],open:"你好，歡迎光臨！請問今天想吃什麼呢？",replies:[["想","好的，沒問題。請問還需要飲料嗎？","Sure. Would you also like a drink?"],["飲料","我們有茶、果汁和水。你想要哪一種呢？","We have tea, juice and water. Which would you like?"],["多少|價格|錢","今天一共是 180 元。請問這樣可以嗎？","The total is NT$180. Is that okay?"],["default","好的，請問你可以再說得具體一點嗎？","Okay. Could you be a little more specific?"]]},
  housing:{title:"租屋看房",role:"房東",desc:"你正在看一間出租的房子。請詢問租金、交通、設備與租約條件。",task:"詢問每月租金、至少一項設備，以及看房或簽約方式。",steps:["詢問租金與押金","詢問房間設備或交通","詢問看房／租約方式"],keywords:["租金","房租","押金","設備","附近","合約","租"],vocab:["租金","押金","房間","設備","交通","合約"],phrases:[["請問每個月租金是多少？","How much is the monthly rent?","Qǐngwèn měi ge yuè zūjīn shì duōshǎo?"],["房間裡有沒有……？","Does the room have...?","Fángjiān lǐ yǒu méiyǒu...?"],["我可以什麼時候看房？","When can I view the room?","Wǒ kěyǐ shénme shíhou kàn fáng?"]],open:"你好，歡迎來看房。你想先了解哪方面的資訊？",replies:[["租金|房租|押金","每個月租金是一萬二千元，押金是兩個月。","The monthly rent is NT$12,000, with a two-month deposit."],["設備|房間|有沒有","房間有冷氣、書桌和衣櫃。你還想確認什麼設備？","The room has air conditioning, a desk and a wardrobe."],["看房|交通|附近","附近有公車站，走路大約五分鐘。你想預約哪一天看房？","There is a bus stop nearby, about five minutes away on foot."],["default","可以再告訴我你最在意的租屋條件嗎？","Could you tell me which rental condition matters most to you?"]]},
@@ -123,7 +125,7 @@ const scenarios={
  job:{title:"求職面談",role:"面試官",desc:"你正在參加一場工作面談。請介紹自己的能力、經驗與工作期待。",task:"完成簡短自我介紹，說明一項能力或經驗，並提出一個問題。",steps:["自我介紹","分享能力或經驗","提出工作相關問題"],keywords:["介紹","經驗","能力","工作","學習","負責","團隊"],vocab:["自我介紹","經驗","能力","團隊合作","負責","應徵"],phrases:[["我想應徵……","I would like to apply for...","Wǒ xiǎng yìngzhēng..."],["我擅長……","I am good at...","Wǒ shàncháng..."],["我曾經……","I have previously...","Wǒ céngjīng..."]],open:"你好，歡迎來面談。請先簡單介紹一下自己。",replies:[["介紹|名字|自己","謝謝你的介紹。你認為自己最重要的一項優點是什麼？","Thank you. What do you think is your most important strength?"],["經驗|能力|團隊|負責","可以請你舉一個具體例子，說明你如何運用這項能力嗎？","Could you give a specific example of how you used that skill?"],["問題|工作|時間|薪水","這個問題很好。這個職位會有完整的工作說明與培訓安排。","Good question. This position includes a full job description and training."],["default","我想多了解你的想法，可以再補充一個例子嗎？","I would like to understand your ideas better. Could you add an example?"]]},
  culture:{title:"文化交流",role:"交流夥伴",desc:"你和來自不同地方的朋友聊天，分享節慶、飲食、校園生活與文化習慣。",task:"分享一項文化或生活特色，說明原因，並詢問對方的經驗。",steps:["分享一項文化特色","說明原因或例子","詢問對方的文化經驗"],keywords:["文化","習慣","節日","因為","例如","你們","不同"],vocab:["文化","習慣","節日","傳統","交流","特色"],phrases:[["在我的家鄉，……","In my hometown,...","Zài wǒ de jiāxiāng,..."],["這個習慣是因為……","This custom is because...","Zhège xíguàn shì yīnwèi..."],["你們那裡呢？","How about where you are from?","Nǐmen nàlǐ ne?"]],open:"你好！很高興認識你。你想和我分享哪裡的生活或文化呢？",replies:[["文化|習慣|節日|傳統","聽起來很有意思！你可以多說一點這個習慣的由來嗎？","That sounds interesting! Could you tell me more about its origin?"],["因為|例如|特色","原來如此。你有沒有一個生活中的例子可以分享？","I see. Do you have an everyday example to share?"],["你們|不同|交流","我們那裡也有類似的活動，不過慶祝方式不太一樣。","We have a similar event, but the way we celebrate is a little different."],["default","這個話題很有趣。你為什麼會對它特別有印象？","That is an interesting topic. Why does it stand out to you?"]]}
 };
-let current="restaurant",turns=0,userMessages=[],taskHits=new Set(),lastAi="",dbRecords=[],usedVocab=new Set(),usedGrammar=new Set(),reportText="";
+let current="restaurant",turns=0,userMessages=[],taskHits=new Set(),lastAi="",dbRecords=[],usedVocab=new Set(),usedGrammar=new Set(),reportText="",aiHistory=[],aiReplyCount=0;
 const level=()=>$("levelSelect").value;
 function mode(){return $("languageMode").value}
 function escapeHTML(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -141,13 +143,44 @@ function renderPhrases(){
 }
 function setScenario(id){current=id;const s=scenarios[id];document.querySelectorAll(".scenario-choice").forEach(b=>b.classList.toggle("active",b.dataset.scenario===id));$("scenarioDesc").textContent=s.desc;$("chatTitle").textContent=s.title+"｜情境對話";$("chatSubtitle").textContent="你是學習者，對方扮演"+s.role+"。";$("taskText").textContent=s.task;renderPhrases();renderVocab();resetSession(false)}
 function renderVocab(){const s=scenarios[current];const db=dbRecords.filter(r=>r.type==="詞彙"&&s.vocab.includes(r.term));const terms=[...new Set([...s.vocab,...db.map(r=>r.term)])];$("vocabList").innerHTML=terms.map(t=>'<span class="vocab-tag" title="'+escapeHTML((db.find(r=>r.term===t)||{}).level||"情境詞彙")+'">'+escapeHTML(t)+'</span>').join("")}
-function resetSession(showWelcome=true){turns=0;userMessages=[];taskHits.clear();usedVocab.clear();usedGrammar.clear();$("chatLog").innerHTML="";$("report").hidden=true;$("sessionStatus").textContent="練習中";addMessage(scenarios[current].open,"ai",scenarios[current].title);if(!showWelcome)$("sessionStatus").textContent="尚未開始";updateTask()}
-function start(){resetSession(true);$("sessionStatus").textContent="進行中";$("userInput").focus()}
+function resetSession(showWelcome=true){turns=0;userMessages=[];aiHistory=[];aiReplyCount=0;taskHits.clear();usedVocab.clear();usedGrammar.clear();$("chatLog").innerHTML="";$("report").hidden=true;$("sessionStatus").textContent="練習中";addMessage(scenarios[current].open,"ai",scenarios[current].title);if(!showWelcome)$("sessionStatus").textContent="尚未開始";updateTask()}
+function start(){resetSession(true);$("sessionStatus").textContent=aiEndpoint()?"進行中（生成式 AI）":"進行中（模擬對話）";$("userInput").focus()}
 function evaluate(text){const s=scenarios[current],t=text.toLowerCase();s.steps.forEach((step,i)=>{const keys=s.keywords.slice(i*2,i*2+3);if(keys.some(k=>text.includes(k)))taskHits.add(i)});s.vocab.forEach(v=>{if(text.includes(v))usedVocab.add(v)});if(/因為.+所以|如果.+就|雖然.+但是|不但.+而且|除了.+以外/.test(text))usedGrammar.add("複句／關聯句型");if(/請問|可以|能不能|不好意思/.test(text))usedGrammar.add("禮貌詢問");if(text.length>=18)usedGrammar.add("較完整句子");if(level()==="B2"||level()==="C1"){if(/例如|因此|此外|不過|相較之下/.test(text))usedGrammar.add("連接與論述");}}
 function makeReply(text){const s=scenarios[current],lower=text.toLowerCase();for(const item of s.replies){if(item[0]==="default")continue;const keys=item[0].split("|");if(keys.some(k=>text.includes(k)))return [item[1],item[2]]}const n=text.length;if(n<5)return ["我聽到了。可以再多說一點，讓我更了解你的意思嗎？","I hear you. Could you say a little more so I can understand?"];if(level()==="A1"||level()==="A2")return ["好的，謝謝你告訴我。你還有其他問題嗎？","Okay, thank you for telling me. Do you have any other questions?"];return [s.replies[s.replies.length-1][1],s.replies[s.replies.length-1][2]]}
-function send(){const text=$("userInput").value.trim();if(!text)return;if($("roleSelect").value==="observer"){addMessage("觀察模式不會記錄你的回答。請切換成「我是學習者」開始互動。","ai");return}if($("sessionStatus").textContent==="尚未開始")start();addMessage(text,"user");userMessages.push(text);turns++;evaluate(text);const [reply,en]=makeReply(text);window.setTimeout(()=>{addMessage(reply,"ai",en);updateTask()},220);$("userInput").value="";updateTask()}
+async function send(){
+ const input=$("userInput"),text=input.value.trim(),button=$("sendBtn");
+ if(!text||button.disabled)return;
+ if($("roleSelect").value==="observer"){addMessage("觀察模式不會記錄你的回答。請切換成「我是學習者」開始互動。","ai");return}
+ if($("sessionStatus").textContent==="尚未開始")start();
+ addMessage(text,"user");userMessages.push(text);turns++;evaluate(text);input.value="";updateTask();
+ button.disabled=true;button.textContent=aiEndpoint()?"AI 回覆中…":"回覆中…";
+ try{
+  let reply="",translation="";
+  if(aiEndpoint()){
+   const controller=new AbortController(),timeout=window.setTimeout(()=>controller.abort(),25000);
+   try{
+    const response=await fetch(aiEndpoint(),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scenario:current,scenarioTitle:scenarios[current].title,partnerRole:scenarios[current].role,level:level(),task:scenarios[current].task,history:aiHistory.slice(-10),message:text}),signal:controller.signal});
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)throw new Error(data.error||"AI 服務暫時無法使用。");
+    if(typeof data.reply!=="string"||!data.reply.trim())throw new Error("AI 回覆內容是空白的，請再試一次。");
+    reply=data.reply.trim();aiHistory.push({role:"user",content:text},{role:"assistant",content:reply});aiReplyCount++;
+    $("sessionStatus").textContent="生成式 AI 對話中";
+   }finally{window.clearTimeout(timeout)}
+  }else{
+   [reply,translation]=makeReply(text);
+   $("sessionStatus").textContent="模擬對話中";
+  }
+  addMessage(reply,"ai",translation);
+ }catch(error){
+  const reason=error.name==="AbortError"?"等待 AI 回覆逾時，請稍後再試。":(error.message||"請檢查後端網址與部署狀態。");
+  addMessage("AI 連線未成功："+reason+" 本次沒有使用模擬內容代替 AI 回覆。","ai");
+  $("sessionStatus").textContent="AI 連線異常";
+ }finally{
+  button.disabled=false;button.textContent="送出訊息";updateTask();
+ }
+}
 function hint(){const s=scenarios[current];const step=s.steps.find((x,i)=>!taskHits.has(i))||s.steps[s.steps.length-1];const phrase=s.phrases[Math.min(taskHits.size,s.phrases.length-1)];addMessage("提示："+step+"。你可以試著說：「"+phrase[0]+"」","ai",phrase[1]);}
-function finish(){const s=scenarios[current],total=s.steps.length,done=taskHits.size,pct=Math.round(done/total*100),count=userMessages.join("").length;const levelText=level();const suggestions=[];if(turns<3)suggestions.push("可以增加對話回合，練習主動追問與延伸回答。");if(usedVocab.size<2)suggestions.push("試著在回答中加入更多本課情境詞彙。");if(usedGrammar.size<2)suggestions.push("練習使用完整句子、禮貌詢問或關聯句型。");if(done<total)suggestions.push("尚未完成所有溝通目標，可依任務提示逐項補充。");if(!suggestions.length)suggestions.push("能依情境完成主要溝通任務，下一次可嘗試更自然的追問與細節說明。");reportText="Chinese Teaching Lab｜Tool 10 口說學習報告\n情境："+s.title+"\n程度："+levelText+"\n對話回合："+turns+"\n任務完成度："+pct+"%（"+done+"/"+total+"）\n使用目標詞彙："+([...usedVocab].join("、")||"尚未觀察到") +"\n句型表現："+([...usedGrammar].join("、")||"尚未觀察到") +"\n建議："+suggestions.join(" ");$("reportBody").innerHTML='<div class="analysis-grid"><div class="metric"><strong>'+turns+'</strong><span>對話回合</span></div><div class="metric"><strong>'+usedVocab.size+'</strong><span>目標詞彙</span></div><div class="metric"><strong>'+usedGrammar.size+'</strong><span>句型表現</span></div><div class="metric"><strong>'+pct+'%</strong><span>任務完成度</span></div></div><p><b>程度：</b>'+levelText+'　<b>情境：</b>'+s.title+'</p><p><b>已使用詞彙：</b>'+escapeHTML([...usedVocab].join("、")||"尚未觀察到")+'</p><p><b>觀察到的表達：</b>'+escapeHTML([...usedGrammar].join("、")||"尚未觀察到")+'</p><div class="feedback"><b>練習回饋</b><ul>'+suggestions.map(x=>"<li>"+escapeHTML(x)+"</li>").join("")+'</ul><small>此報告依本次文字輸入與任務關鍵詞產生，並非正式語言能力測驗或自動語音評分。</small></div>';$("report").hidden=false;$("sessionStatus").textContent="已完成";$("report").scrollIntoView({behavior:"smooth",block:"nearest"});updateTask()}
+function finish(){const s=scenarios[current],total=s.steps.length,done=taskHits.size,pct=Math.round(done/total*100),count=userMessages.join("").length;const levelText=level();const suggestions=[];if(turns<3)suggestions.push("可以增加對話回合，練習主動追問與延伸回答。");if(usedVocab.size<2)suggestions.push("試著在回答中加入更多本課情境詞彙。");if(usedGrammar.size<2)suggestions.push("練習使用完整句子、禮貌詢問或關聯句型。");if(done<total)suggestions.push("尚未完成所有溝通目標，可依任務提示逐項補充。");if(!suggestions.length)suggestions.push("能依情境完成主要溝通任務，下一次可嘗試更自然的追問與細節說明。");const dialogueMode=aiReplyCount>0?"生成式 AI（"+aiReplyCount+" 則回覆）":"規則式示範";reportText="Chinese Teaching Lab｜Tool 10 口說學習報告\n情境："+s.title+"\n程度："+levelText+"\n對話模式："+dialogueMode+"\n對話回合："+turns+"\n任務完成度："+pct+"%（"+done+"/"+total+"）\n使用目標詞彙："+([...usedVocab].join("、")||"尚未觀察到") +"\n句型表現："+([...usedGrammar].join("、")||"尚未觀察到") +"\n建議："+suggestions.join(" ");$("reportBody").innerHTML='<div class="analysis-grid"><div class="metric"><strong>'+turns+'</strong><span>對話回合</span></div><div class="metric"><strong>'+usedVocab.size+'</strong><span>目標詞彙</span></div><div class="metric"><strong>'+usedGrammar.size+'</strong><span>句型表現</span></div><div class="metric"><strong>'+pct+'%</strong><span>任務完成度</span></div></div><p><b>對話模式：</b>'+escapeHTML(dialogueMode)+'</p><p><b>程度：</b>'+levelText+'　<b>情境：</b>'+s.title+'</p><p><b>已使用詞彙：</b>'+escapeHTML([...usedVocab].join("、")||"尚未觀察到")+'</p><p><b>觀察到的表達：</b>'+escapeHTML([...usedGrammar].join("、")||"尚未觀察到")+'</p><div class="feedback"><b>練習回饋</b><ul>'+suggestions.map(x=>"<li>"+escapeHTML(x)+"</li>").join("")+'</ul><small>此報告依本次文字輸入與任務關鍵詞產生，並非正式語言能力測驗或自動語音評分。</small></div>';$("report").hidden=false;$("sessionStatus").textContent="已完成";$("report").scrollIntoView({behavior:"smooth",block:"nearest"});updateTask()}
 async function loadDatabase(){try{const response=await fetch("../../data/official-dataset.json",{cache:"no-cache"});if(!response.ok)throw new Error("官方資料檔尚未載入");const bundle=await response.json();const metas=new Map((bundle.datasets||[]).map(d=>[d.id,d]));dbRecords=(bundle.records||[]).map(r=>{const m=metas.get(r.datasetId)||{};return {...r,source:m.source||"國家教育研究院",version:m.version||""}});try{const saved=JSON.parse(localStorage.getItem("ctl_material_dataset_v2")||"null");if(Array.isArray(saved?.records))dbRecords.push(...saved.records)}catch(e){}$("dbStatus").textContent="已連接 Tool 04：讀取 "+dbRecords.length.toLocaleString()+" 筆詞彙／語法資料（含目前瀏覽器自訂匯入）。";renderVocab()}catch(e){$("dbStatus").textContent="Tool 04 官方資料暫時無法載入；目前使用內建情境詞彙練習。"}}
 document.querySelectorAll(".scenario-choice").forEach(b=>b.addEventListener("click",()=>setScenario(b.dataset.scenario)));
 $("startBtn").addEventListener("click",start);$("resetBtn").addEventListener("click",()=>resetSession(true));$("sendBtn").addEventListener("click",send);$("userInput").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}});$("hintBtn").addEventListener("click",hint);$("endBtn").addEventListener("click",finish);$("readBtn").addEventListener("click",()=>say(lastAi||scenarios[current].open));
@@ -158,6 +191,7 @@ $("downloadReport").addEventListener("click",()=>{const blob=new Blob(["\ufeff",
 $("copyReport").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(reportText);$("copyReport").textContent="已複製"}catch(e){$("copyReport").textContent="複製失敗"}});
 $("levelSelect").addEventListener("change",()=>{const l=level();$("chatSubtitle").textContent="目前程度："+l+"。系統會依程度調整提示與回饋。"});
 $("languageMode").addEventListener("change",()=>{const m=mode();document.querySelectorAll(".translation").forEach(el=>el.hidden=m==="zh"||(m==="pin"));renderPhrases()});
+if($("aiConnectionNote"))$("aiConnectionNote").textContent=aiEndpoint()?"已設定生成式 AI 後端網址；對話會透過安全後端產生回覆。請勿輸入真實個人敏感資料。":"目前使用規則式示範模式；完成 Cloudflare Worker 部署並設定 js/ai-config.js 後，即可啟用生成式 AI。";
 setScenario("restaurant");loadDatabase();
 })();
 </script>
