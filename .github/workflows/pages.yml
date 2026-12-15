@@ -52,7 +52,7 @@ jobs:
           import re
           from pathlib import Path
           html = Path('_site/tools/material-database/speaking-companion.html').read_text(encoding='utf-8')
-          scripts = re.findall(r'<script>([\\s\\S]*?)</script>', html)
+          scripts = re.findall(r'<script>(.*?)</script>', html, flags=re.S)
           if len(scripts) != 1:
               raise SystemExit(f'Expected one inline Tool 10 script, found {len(scripts)}')
           Path('/tmp/tool10-inline.js').write_text(scripts[0], encoding='utf-8')
