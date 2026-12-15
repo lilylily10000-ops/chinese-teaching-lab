@@ -44,6 +44,10 @@ jobs:
           test -f _site/tools/pinyin-lookup/index.html
           test -f _site/tools/speaking-companion/index.html
           test -f _site/tools/material-database/speaking-companion.html
+          test -s _site/js/ai-config.js
+          test -s workers/tool10-ai/src/index.js
+          node --check js/ai-config.js
+          node --check workers/tool10-ai/src/index.js
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
