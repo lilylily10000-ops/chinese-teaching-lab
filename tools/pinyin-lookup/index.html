@@ -14,6 +14,16 @@
     .lookup-brand-mark{width:42px;height:42px;border-radius:13px;background:var(--lookup-green);color:#eef4e8;display:grid;place-items:center;font-size:22px}
     .lookup-brand small{display:block;color:var(--lookup-muted);font-size:11px;font-weight:500}
     .back-link{color:var(--lookup-green);font-weight:750;font-size:13px;text-decoration:none}
+    .platform-nav{position:relative;z-index:40;margin-left:auto;display:flex;align-items:center}
+    .platform-menu{position:relative}
+    .platform-menu>summary{list-style:none;cursor:pointer;padding:8px 13px;border:1px solid #dce7da;border-radius:999px;background:#f1f6ef;color:#315b45;font-size:12px;font-weight:800;white-space:nowrap}
+    .platform-menu>summary::-webkit-details-marker{display:none}
+    .platform-menu[open]>summary{background:#315b45;color:#fff}
+    .platform-menu-list{position:absolute;right:0;top:calc(100% + 9px);width:min(320px,calc(100vw - 36px));display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px;background:#fffefa;border:1px solid #dce7da;border-radius:14px;box-shadow:0 15px 36px rgba(24,55,42,.16)}
+    .platform-menu-list a{display:flex;align-items:center;min-height:38px;padding:8px 10px;border:1px solid #edf0e8;border-radius:9px;background:#f8faf6;color:#315b45;font-size:11px;font-weight:750;text-decoration:none}
+    .platform-menu-list a:hover,.platform-menu-list a:focus-visible{background:#315b45;color:#fff;border-color:#315b45}
+    @media(max-width:760px){.platform-nav{width:100%;margin:8px 0 0}.lookup-header{flex-wrap:wrap}}
+
     .lookup-wrap{max-width:1200px;margin:0 auto;padding:34px 22px 70px}
     .lookup-hero{background:linear-gradient(120deg,#edf3ed,#fbfcf8);border:1px solid #dce7dc;border-radius:24px;padding:30px;margin-bottom:22px}
     .lookup-kicker{color:#5d8068;letter-spacing:1.6px;font-weight:850;font-size:10px}
