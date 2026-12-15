@@ -86,7 +86,7 @@ Tool 04 Phase 7 已內建國教院正式資料：TBCL 2026 主詞表 13,290 詞�
 ## 第五階段更新：整合平台與資料品質升級（Phase 5）
 
 ### 1. 平台導覽整合
-- HTML 工具頁加入一致的工具導覽列，可在平台首頁、Tool 01–05 間切換。
+- HTML 工具頁加入一致的工具導覽列，可在平台首頁、Tool 01–05、09 間切換。
 - 首頁新增「整合備課工作區」，以教材分析 → 教學設計 → 課堂互動 → 學習回饋呈現工作流程。
 - 統一工具頁頁尾識別與 Phase 5 視覺元件。
 
@@ -108,8 +108,8 @@ Tool 04 Phase 7 已內建國教院正式資料：TBCL 2026 主詞表 13,290 詞�
 - 匯入資料保留來源與版本欄位；匯入後請抽查程度與來源資訊。
 
 ### 5. 目前整合範圍與限制
-- Tool 01–05 為同一網站來源的 HTML／JavaScript 工具；Tool 04 與 Tool 01／02 的共享資料流程已完成。
-- Tool 06–08 仍是獨立 Streamlit App，需分別部署；本次未建立跨網域 API 或資料庫，因此不會自動與瀏覽器 localStorage 同步。若要讓八個工具跨平台共用資料，下一階段需部署後端資料庫／API，並設計權限與備份機制。
+- Tool 01–05、09 為同一網站來源的 HTML／JavaScript 工具；Tool 04 與 Tool 01／02 的共享資料流程已完成。Tool 09 使用 TBCL 詞彙資料提供拼音／繁體字檢索、瀏覽器朗讀及自由手寫練習。
+- Tool 06–08 仍是獨立 Streamlit App，需分別部署；Tool 09 為額外新增的第九個 HTML 工具。本次未建立跨網域 API 或資料庫，因此不會自動與瀏覽器 localStorage 同步。
 - Phase 5 當時使用的示範資料已由 Phase 7 正式資料集取代。若內建 JSON 無法載入（例如直接以 `file://` 開啟或離線），頁面才會退回示範資料；請確認狀態訊息顯示「正式資料載入完成」。資料品質檢查不能替代教師核對詞義、語境及課程適切性。
 - Python／Streamlit 工具的原始程式未在本階段改寫；本階段不依賴 Python 資料分析環境。
 
@@ -202,7 +202,7 @@ for id in 01 02 03 05; do TOOL_ID=$id node tests/generator-actions.test.js js/to
 ## 第八階段更新：平台正式部署準備（Phase 8）
 
 ### 部署架構
-- GitHub Pages：Tool 01–05，使用 `.github/workflows/pages.yml` 自動部署。
+- GitHub Pages：Tool 01–05、09，使用 `.github/workflows/pages.yml` 自動部署。
 - Streamlit Community Cloud：Tool 06–08，分別建立三個 App，入口程式位於 `tools/*/app.py`。
 - 三個 Streamlit App 使用各自資料夾內的 `requirements.txt`；共用主題設定位於 `.streamlit/config.toml`。
 - GitHub Pages 工作流程只複製靜態網站必要檔案至 `_site/`，不把 Python 原始碼、測試檔或報告放進 Pages 成品。
