@@ -32,12 +32,12 @@
     <section class="deploy-hero">
       <span class="eyebrow">PHASE 8 · PLATFORM DEPLOYMENT</span>
       <h1>平台正式部署</h1>
-      <p>前五個 HTML 工具使用 GitHub Pages；三個 Python 工具分別使用 Streamlit Community Cloud。部署完成後，將 Streamlit 網址填入 <span class="path">js/deployment-links.js</span>，首頁就會自動顯示「開啟工具」。</p>
+      <p>六個 HTML 工具（Tool 01–05、09）使用 GitHub Pages；三個 Python 工具（Tool 06–08）分別使用 Streamlit Community Cloud。部署完成後，將 Streamlit 網址填入 <span class="path">js/deployment-links.js</span>，首頁就會自動顯示「開啟工具」。</p>
       <span class="status">部署狀態：尚未連結使用者的 GitHub／Streamlit 帳號</span>
     </section>
 
     <section class="deploy-card" id="github-pages">
-      <h2>一、GitHub Pages｜Tool 01–05</h2>
+      <h2>一、GitHub Pages｜Tool 01–05、09</h2>
       <ol>
         <li>登入 GitHub，建立新的 Repository，建議名稱使用 <strong>chinese-teaching-lab</strong>。若帳號使用 GitHub Free，Repository 必須設為 <strong>Public</strong> 才能使用 GitHub Pages。</li>
         <li>將本 ZIP 解壓縮，進入最內層 <span class="path">chinese-teaching-lab</span> 資料夾，把資料夾內的所有檔案與隱藏資料夾（特別是 <span class="path">.github</span>、<span class="path">.nojekyll</span>、<span class="path">.streamlit</span>）上傳至 Repository 根目錄。</li>
@@ -45,7 +45,7 @@
         <li>切換到 Repository 的 <strong>Settings → Pages</strong>，在 Build and deployment 的 Source 選擇 <strong>GitHub Actions</strong>。</li>
         <li>回到 <strong>Actions</strong>，確認工作流程「Deploy Chinese Teaching Lab to GitHub Pages」完成。完成後從部署工作流程或 Pages 頁面開啟網站網址。</li>
       </ol>
-      <div class="callout">工作流程會把首頁、部署指南、CSS、JavaScript、五個 HTML 工具及正式教材 JSON 複製到靜態網站成品。Python 原始碼、測試檔與報告不會被放進 Pages 成品；但它們仍存在 Repository 中。GitHub Pages 網站會公開在網路上，即使 Repository 本身為私人也一樣（取決於方案的存取設定）。請勿放入密碼、API Key、學生姓名、聯絡方式或其他私人資料。</div>
+      <div class="callout">工作流程會把首頁、部署指南、CSS、JavaScript、六個 HTML 工具及正式教材 JSON 複製到靜態網站成品。Python 原始碼、測試檔與報告不會被放進 Pages 成品；但它們仍存在 Repository 中。GitHub Pages 網站會公開在網路上，即使 Repository 本身為私人也一樣（取決於方案的存取設定）。請勿放入密碼、API Key、學生姓名、聯絡方式或其他私人資料。</div>
       <div class="deploy-links"><a href="https://github.com/new" target="_blank" rel="noopener noreferrer">建立 GitHub Repository</a><a class="secondary" href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site" target="_blank" rel="noopener noreferrer">GitHub Pages 官方說明</a></div>
     </section>
 
@@ -89,8 +89,8 @@
     <section class="deploy-card" id="final-check">
       <h2>四、部署後驗收清單</h2>
       <ol>
-        <li>GitHub Pages 首頁可開啟，Tool 01–05 五個頁面均可正常進入。</li>
-        <li>Tool 04 顯示正式資料載入完成，資料總數為 14,005 筆。</li>
+        <li>GitHub Pages 首頁可開啟，Tool 01–05、09 六個頁面均可正常進入。</li>
+        <li>Tool 04 顯示正式資料載入完成，資料總數為 14,005 筆；Tool 09 可用拼音或繁體字查詢 TBCL 詞彙。</li>
         <li>Tool 01／02 可讀取正式詞彙及語法資料。</li>
         <li>三個 Streamlit App 各自可開啟，輸入、生成、複製及下載均正常。</li>
         <li>首頁 Tool 06–08 連結各自的 Streamlit 網址，不再連到 README。</li>
