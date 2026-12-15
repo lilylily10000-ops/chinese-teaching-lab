@@ -34,6 +34,7 @@ jobs:
           test -f _site/tools/visual-generator/index.html
           test -f _site/tools/material-database/index.html
           test -f _site/tools/information-gap/index.html
+          test -f _site/tools/pinyin-lookup/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
