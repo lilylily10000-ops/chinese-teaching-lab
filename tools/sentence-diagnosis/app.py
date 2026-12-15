@@ -1,6 +1,8 @@
 import re
 import streamlit as st
 
+from tools.shared.material_import import parse_material_file
+
 
 st.set_page_config(
     page_title="華語句型診斷與修正",
@@ -188,6 +190,30 @@ def clear_result() -> None:
     st.session_state["focus_input"] = ["語序", "了／過／著"]
 
 
+st.subheader("Tool 04 教材資料串接")
+st.caption("Tool 04 與此 Streamlit 工具位於不同網域，需先在 Tool 04 匯出 JSON／CSV，再於此處上傳。")
+uploaded_material = st.file_uploader("上傳 Tool 04 教材資料包（JSON 或 CSV）", type=["json", "csv"], key="tool08_material_file")
+material_records = []
+if uploaded_material is not None:
+    try:
+        material_records, material_datasets = parse_material_file(uploaded_material)
+        st.success(f"已匯入 {len(material_records):,} 筆教材資料，可供診斷時參照。")
+        if material_datasets:
+            st.caption("資料集：" + "、".join(str(item.get("version") or item.get("id") or "未標示") for item in material_datasets[:4]))
+    except ValueError as exc:
+        st.error(f"教材資料匯入失敗：{exc}")
+
+material_term_text = st.text_input("本次要參照的 Tool 04 詞彙／語法點（可多個，以頓號分隔）", key="tool08_material_terms")
+requested_material_terms = {term.strip() for term in material_term_text.replace("，", "、").split("、") if term.strip()}
+selected_materials = [record for record in material_records if record.get("term") in requested_material_terms]
+if requested_material_terms and material_records:
+    matched_terms = {record.get("term") for record in selected_materials}
+    missing_terms = sorted(requested_material_terms - matched_terms)
+    st.caption(f"Tool 04 對照到 {len(matched_terms)} 個項目。" + (f" 未找到：{'、'.join(missing_terms)}。" if missing_terms else ""))
+    for record in selected_materials[:10]:
+        st.write(f"• {record['term']}｜{record.get('type', '')}｜{record.get('level', '未標示')}：{record.get('meaning') or '尚無釋義'}")
+
+
 with st.expander("使用方式與判讀提醒", expanded=False):
     st.markdown(
         "1. 輸入學生的原句。\n"
@@ -236,6 +262,7 @@ if submitted:
             "level": level,
             "focus": focus,
             "findings": analyze(clean_sentence, focus),
+            "materials": selected_materials,
         }
         st.session_state.pop("teacher_corrected", None)
         st.session_state.pop("teacher_reason", None)
@@ -282,6 +309,16 @@ if result:
         corrected.strip(),
         reason.strip(),
     )
+    if result.get("materials"):
+        st.subheader("Tool 04 教材對照")
+        for record in result["materials"][:10]:
+            st.write(f"- {record['term']}｜{record.get('type', '')}｜{record.get('level', '未標示')}：{record.get('meaning') or '尚無釋義'}")
+            if record.get("example"):
+                st.caption("例句：" + record["example"])
+        report += "\\n\\nTool 04 教材參照：\\n" + "\\n".join(
+            f"- {item['term']}｜{item.get('type', '')}｜{item.get('level', '未標示')}｜{item.get('meaning') or '尚無釋義'}｜例句：{item.get('example') or '未提供'}"
+            for item in result["materials"][:10]
+        )
     st.subheader("完整診斷紀錄")
     st.code(report, language=None)
     st.download_button(
